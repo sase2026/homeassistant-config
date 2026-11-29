@@ -1070,6 +1070,203 @@
           ]
         },
         {
+          "title": "Smart-Steuerung",
+          "path": "fbh-smart",
+          "icon": "mdi:home-thermometer-outline",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sperre = now().hour >= 6 and now().hour < 13 and pvrest >= states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set rohr = states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set rate = [k * (t - ta) - rohr / 3, 0.02] | max -%}\n{%- if t < 21.8 -%}{%- set zone = '🔴 unter Notregel HmIP (< 21.8 °C)' -%}\n{%- elif t < sich -%}{%- set zone = '🟠 Sicherheitsbereich (< ' ~ sich ~ ' °C) → EIN' -%}\n{%- elif t < mn -%}{%- set zone = '🟡 knapp unter Minimum (' ~ mn ~ ' °C)' -%}\n{%- elif t <= aus -%}{%- set zone = '🟢 im Zielbereich' -%}\n{%- else -%}{%- set zone = '🔵 über Prognose-AUS (' ~ aus ~ ' °C)' -%}{%- endif -%}\n{%- if on -%}\n{%- set m_mlz = [mlz - dur, 0] | max -%}\n{%- set cd = 'läuft – Mindestlaufzeit noch ' ~ hm(m_mlz) ~ ', danach AUS bei Prognose > ' ~ aus ~ ' °C' if m_mlz > 0 else 'läuft – AUS, sobald Prognose > ' ~ aus ~ ' °C' -%}\n{%- elif t < sich -%}{%- set cd = '**jetzt** (Sicherheit)' -%}\n{%- else -%}\n{%- set m_pause = [mp - dur, 0] | max -%}\n{%- set m_prog = ([p - ein, 0] | max) / rate * 60 if p >= ein else 0 -%}\n{%- set m_sperre = (today_at('13:00') - now()).total_seconds() / 60 if sperre and t >= mn else 0 -%}\n{%- set m = [m_pause, m_prog, m_sperre, m_lueft] | max -%}\n{%- set grund = 'Lüften' if m == m_lueft and m > 0 else ('Mindestpause' if m == m_pause and m > 0 else ('Sonnensperre' if m == m_sperre and m > 0 else 'Prognose < ' ~ ein ~ ' °C')) -%}\n{%- if m <= 0 -%}{%- set cd = '**jetzt**' -%}\n{%- elif m > 720 -%}{%- set cd = '**> 12 h** (Raum bleibt warm genug)' -%}\n{%- else -%}{%- set cd = '**≈ ' ~ hm(m) ~ '** → ca. ' ~ (now() + timedelta(minutes=m)).strftime('%H:%M') ~ ' Uhr <sub>(' ~ grund ~ ', Abkühlung ≈ ' ~ rate | round(2) ~ ' K/h)</sub>' -%}{%- endif -%}\n{%- endif %}\n| | |\n|---|---|\n| **FBH-Pumpe** | {{ '🟢 EIN' if on else '🔴 AUS' }} seit **{{ hm(dur) }}** |\n| **Entscheid** | {{ states('sensor.fbh_smart_entscheid') }}{{ ' · ✋ Hand-Pause bis ' ~ (as_datetime(state_attr('timer.fbh_hand_pause','finishes_at')) | as_local).strftime('%H:%M') if hand and state_attr('timer.fbh_hand_pause','finishes_at') else '' }} |\n| **Prognose in 3 h** | **{{ p }} °C** |\n| **Countdown bis EIN** | {{ cd }} |\n| **Raumtemperatur** | **{{ t }} °C** – {{ zone }} |\n\n<sub>Temperaturbereiche: < 21.8 Notregel HmIP · < {{ sich }} Sicherheit EIN · {{ mn }} Minimum · Prognose-Zielband {{ ein }}–{{ aus }} °C</sub>\n"
+            },
+            {
+              "type": "custom:plotly-graph",
+              "hours_to_show": 27,
+              "refresh_interval": 120,
+              "layout": {
+                "height": 420,
+                "margin": {
+                  "t": 70,
+                  "b": 90,
+                  "l": 45,
+                  "r": 10
+                },
+                "paper_bgcolor": "rgba(0,0,0,0)",
+                "plot_bgcolor": "rgba(0,0,0,0)",
+                "font": {
+                  "color": "#9e9e9e",
+                  "size": 11
+                },
+                "xaxis": {
+                  "showgrid": false,
+                  "color": "#9e9e9e",
+                  "tickformat": "%H:%M"
+                },
+                "yaxis": {
+                  "showgrid": true,
+                  "gridcolor": "#2a2a2a",
+                  "color": "#9e9e9e",
+                  "ticksuffix": "°",
+                  "range": [
+                    21.4,
+                    23.6
+                  ],
+                  "dtick": 0.2
+                },
+                "yaxis2": {
+                  "overlaying": "y",
+                  "visible": false,
+                  "range": [
+                    0,
+                    1
+                  ],
+                  "fixedrange": true
+                },
+                "showlegend": true,
+                "legend": {
+                  "orientation": "h",
+                  "x": 0,
+                  "y": -0.1,
+                  "yanchor": "top",
+                  "font": {
+                    "size": 10
+                  }
+                },
+                "annotations": [
+                  {
+                    "text": "Raum Ist vs. Prognose mit Zielband – rechts von «jetzt» = Vorschau 3 h",
+                    "xref": "paper",
+                    "yref": "paper",
+                    "x": 0,
+                    "y": 1.08,
+                    "xanchor": "left",
+                    "yanchor": "bottom",
+                    "showarrow": false,
+                    "font": {
+                      "size": 18,
+                      "color": "#9e9e9e"
+                    }
+                  },
+                  {
+                    "text": "jetzt",
+                    "xref": "x",
+                    "yref": "paper",
+                    "x": "$ex new Date()",
+                    "y": 1.0,
+                    "xanchor": "left",
+                    "yanchor": "bottom",
+                    "showarrow": false,
+                    "font": {
+                      "size": 10,
+                      "color": "#9e9e9e"
+                    }
+                  }
+                ],
+                "shapes": [
+                  {
+                    "type": "line",
+                    "xref": "x",
+                    "yref": "paper",
+                    "x0": "$ex new Date()",
+                    "x1": "$ex new Date()",
+                    "y0": 0,
+                    "y1": 1,
+                    "line": {
+                      "color": "#9e9e9e",
+                      "width": 1,
+                      "dash": "dot"
+                    }
+                  }
+                ]
+              },
+              "entities": [
+                {
+                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+                  "name": "FBH-Pumpe EIN",
+                  "yaxis": "y2",
+                  "fill": "tozeroy",
+                  "fillcolor": "rgba(34,197,94,0.10)",
+                  "line": {
+                    "color": "rgba(34,197,94,0.3)",
+                    "width": 0.5,
+                    "shape": "hv"
+                  },
+                  "filters": [
+                    {
+                      "map_y": "y === \"on\" ? 1 : 0"
+                    }
+                  ]
+                },
+                {
+                  "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
+                  "name": "Raum Ist",
+                  "yaxis": "y",
+                  "line": {
+                    "color": "#ffffff",
+                    "width": 2.5,
+                    "shape": "hv"
+                  }
+                },
+                {
+                  "entity": "sensor.wohnraum_prognose",
+                  "name": "Prognose (3 h vorher berechnet)",
+                  "time_offset": "3h",
+                  "yaxis": "y",
+                  "line": {
+                    "color": "#f59e0b",
+                    "width": 1.5,
+                    "dash": "dot"
+                  }
+                },
+                {
+                  "entity": "input_number.fbh_raum_minimum",
+                  "name": "Raum Minimum",
+                  "yaxis": "y",
+                  "line": {
+                    "color": "#ef4444",
+                    "width": 1,
+                    "dash": "dash",
+                    "shape": "hv"
+                  },
+                  "extend_to": "end"
+                },
+                {
+                  "entity": "input_number.fbh_prognose_ein_unter",
+                  "name": "Prognose-EIN",
+                  "yaxis": "y",
+                  "line": {
+                    "color": "#3b82f6",
+                    "width": 1,
+                    "dash": "dash",
+                    "shape": "hv"
+                  },
+                  "extend_to": "end",
+                  "time_offset": "3h"
+                },
+                {
+                  "entity": "input_number.fbh_prognose_aus_ueber",
+                  "name": "Prognose-AUS",
+                  "yaxis": "y",
+                  "line": {
+                    "color": "#22c55e",
+                    "width": 1,
+                    "dash": "dash",
+                    "shape": "hv"
+                  },
+                  "extend_to": "end",
+                  "time_offset": "3h",
+                  "fill": "tonexty",
+                  "fillcolor": "rgba(34,197,94,0.10)"
+                }
+              ],
+              "time_offset": "3h"
+            },
+            {
+              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sschw = states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set sperre = is_state('sun.sun', 'above_horizon') and now().hour < 13 and pvrest >= sschw -%}\n{%- set aktiv = is_state('input_boolean.fbh_smart_aktiv', 'on') -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- set ok = '✅' -%}{%- set no = '❌' -%}\n{%- macro z(b) -%}{{ ok if b else no }}{%- endmacro -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- macro hh(m) -%}{{ '%02d:%02d' | format(m // 60, m % 60) }}{%- endmacro -%}\n{%- set hmn = now().hour * 60 + now().minute -%}\n{%- set nla = (state_attr('input_datetime.fbh_nachtladen_ab', 'timestamp') | int(77400)) // 60 -%}\n{%- set tz = states('input_number.fbh_totzeit_stunden') | float(1.5) -%}\n{%- set z06 = states('input_number.fbh_nachladen_ziel_06_uhr') | float(22.6) -%}\n{%- set z06n = (z06 - 0.1) | round(1) -%}\n{%- set p06 = states('sensor.wohnraum_prognose_06_uhr') | float(0) -%}\n{%- set wbon = states('input_number.aussen_prognose_mittel_6h') | float(99) < states('input_number.fbh_weitblick_aussen_unter') | float(-99) -%}\n{%- set nacht = hmn >= nla or hmn < 360 -%}\n{%- set lv_s = ok if aktiv else no -%}\n### 🗓️ Tagesablauf (jeden Tag gleich)\n| | Zeit | Regel | Temperaturbereich | Live | Bedingung jetzt |\n|:-:|---|---|---|:-:|---|\n| {{ '▶️' if nacht else '' }} | {{ hh(nla) }}–06:00 | Nachtladen, wenn Prognose 06 Uhr < {{ mn }} · Nachladen {{ hh(360 - (tz * 60) | int) }}–05:30 bis Ziel {{ z06 }} °C · Nachtpause ab Raum ≥ {{ z06n }} | EIN Prognose 06 Uhr < {{ mn }} / < {{ z06 }} · AUS Raum ≥ {{ z06n }} | {{ lv_s }} | {{ ('Prognose 06 Uhr ' ~ p06 ~ ' °C · Raum ' ~ t ~ ' °C') if nacht else '' }} |\n| {{ '' if nacht else '▶️' }} | 06:00–{{ hh(nla) }} | Prognose-Steuerung 3 h{{ ' mit Weitblick 5 h (aussen < 5 °C)' if wbon else '' }} | EIN Prognose < {{ ein }} · AUS > {{ aus }} | {{ lv_s }} | {{ '' if nacht else (z(p < ein) ~ ' EIN · ' ~ z(p > aus and t >= mn + 0.1) ~ ' AUS (Prognose ' ~ p ~ ' °C)') }} |\n\n### 🛡️ Vorrang\n| Regel | Temperaturbereich | Live | Bedingung jetzt |\n|---|---|:-:|---|\n| 🆘 HmIP-Notregel | Raum < 21.8 | ✅ | {{ z(t < 21.8) }} Raum {{ t }} °C |\n| 🛡️ Sicherheit EIN | Raum < {{ sich }} | {{ lv_s }} | {{ z(t < sich) }} Raum {{ t }} °C |\n| 🪟 Lüften: Zustand halten (Hibiscus, Kräuter, Küche + {{ nlm | int }} min) | bis Raum < {{ (mn - 0.5) | round(1) }} | {{ lv_s }} | {{ z(lueften) }} {{ ('offen' if offen > 0 else 'Nachlauf ' ~ hm(m_lueft)) if lueften else 'zu' }} |\n| ⏱️ {{ 'Mindestlaufzeit ' ~ hm(mlz) if on else 'Mindestpause ' ~ hm(mp) }} | – | {{ lv_s }} | {{ z(dur >= (mlz if on else mp)) }} {{ 'läuft' if on else 'steht' }} seit {{ hm(dur) }} |\n| ☀️ Sonnensperre bis 13:00 | PV-Rest ≥ {{ sschw }} kWh und Raum ≥ {{ mn }} | {{ lv_s }} | {{ z(sperre and t >= mn) }} PV-Rest {{ pvrest }} kWh |\n| ✋ Hand-Pause 3 h nach Eingriff | – | {{ lv_s }} | {{ z(hand) }} {{ 'läuft' if hand else 'keine' }} |\n",
+              "type": "markdown"
+            }
+          ]
+        },
+        {
           "title": "Räume 24h",
           "path": "fbh-raeume",
           "icon": "mdi:chart-line",
@@ -1401,199 +1598,13 @@
           ]
         },
         {
-          "title": "Smarte FBH Temperatur Steuerung",
-          "path": "fbh-smart",
-          "icon": "mdi:home-thermometer-outline",
+          "title": "Prognose",
+          "path": "fbh-lernphase",
+          "icon": "mdi:table-clock",
           "cards": [
             {
               "type": "markdown",
-              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set nt = is_state('schedule.niedertarif', 'on') -%}\n{%- if now().hour >= 12 -%}{%- set pvm = states('sensor.solcast_pv_forecast_prognose_morgen') | float(99) -%}{%- set tm = states('input_number.aussen_prognose_max_morgen') | float(99) -%}{%- else -%}{%- set pvm = states('sensor.solcast_pv_forecast_prognose_heute') | float(99) -%}{%- set tm = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}{%- endif -%}\n{%- set nvw = (now().hour >= 21 and now().isoweekday() in [7,1,2,3,4]) or (now().hour < 6 and now().isoweekday() in [1,2,3,4,5]) -%}\n{%- set vorladen = nt and nvw and pvm < states('input_number.fbh_vorladen_pv_morgen_unter') | float(0) and tm < states('input_number.fbh_vorladen_tmax_morgen_unter') | float(-99) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.4) + (0.2 if vorladen else 0) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.7) + (0.2 if vorladen else 0) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 999 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sschw = states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set sonne = is_state('sun.sun', 'above_horizon') -%}\n{%- set sperre = sonne and now().hour < 13 and pvrest >= sschw -%}\n{%- set aktiv = is_state('input_boolean.fbh_smart_aktiv', 'on') -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(45) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- set ok = '✅' -%}{%- set no = '❌' -%}{%- set wait = '⏳' -%}\n{%- macro z(b) -%}{{ ok if b else no }}{%- endmacro -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n## {{ '🟢 FBH-Pumpe läuft' if on else '⚪ FBH-Pumpe steht' }} seit {{ hm(dur) }}\n**Entscheid:** {{ states('sensor.fbh_smart_entscheid') }}  \n**Modus:** {{ '🟢 LIVE – Smart schaltet die Pumpe' if aktiv else '👁️ Beobachtung – HmIP R1–R8 schalten, Smart rechnet nur mit' }}{{ '  \\n⏸️ **Hand-Pause läuft** bis ' ~ (as_datetime(state_attr('timer.fbh_hand_pause','finishes_at')) | as_local).strftime('%H:%M') if hand and state_attr('timer.fbh_hand_pause','finishes_at') else '' }}\n\n{%- set mf = is_state('input_boolean.fbh_mittagsfenster_aktiv', 'on') -%}\n{%- set hmn = now().hour * 60 + now().minute -%}\n{%- set ms = (state_attr('input_datetime.fbh_mittagsfenster_start', 'timestamp') | int(43200)) // 60 -%}\n{%- set me = (state_attr('input_datetime.fbh_mittagsfenster_ende', 'timestamp') | int(57600)) // 60 -%}\n{%- set we = now().isoweekday() in [6, 7] -%}\n{%- set p21 = states('sensor.wohnraum_prognose_21_uhr') | float(0) -%}\n{%- set mfpv = states('input_number.fbh_mittagsfenster_pv_rest_unter') | float(3) -%}\n{%- set mfmax = states('input_number.fbh_mittagsfenster_raum_max') | float(22.8) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- if we -%}{%- set w = 4 if hmn >= ms and hmn < me else 1 -%}\n{%- elif hmn < 360 or hmn >= 1260 -%}{%- set w = 1 -%}\n{%- elif hmn < 420 -%}{%- set w = 2 -%}\n{%- elif hmn < ms -%}{%- set w = 3 -%}\n{%- elif hmn < me -%}{%- set w = 4 -%}\n{%- elif hmn < 1140 -%}{%- set w = 5 -%}\n{%- else -%}{%- set w = 6 -%}{%- endif -%}\n{%- set lv_s = ok if aktiv else no -%}\n{%- set lv_m = ok if aktiv and mf else no -%}\n{%- macro hh(m) -%}{{ '%02d:%02d' | format(m // 60, m % 60) }}{%- endmacro -%}\n{%- macro mk(i) -%}{{ '▶️' if w == i else '' }}{%- endmacro -%}\n{%- if t < 21.8 -%}{%- set zone = '🔴 unter Notregel HmIP (< 21.8 °C)' -%}\n{%- elif t < mn - 0.1 -%}{%- set zone = '🟠 Sicherheitsbereich (< ' ~ sich ~ ' °C) → EIN' -%}\n{%- elif t < mn -%}{%- set zone = '🟡 knapp unter Minimum (' ~ mn ~ ' °C)' -%}\n{%- elif t <= aus -%}{%- set zone = '🟢 im Zielbereich' -%}\n{%- else -%}{%- set zone = '🔵 über Prognose-AUS (' ~ aus | round(1) ~ ' °C)' -%}{%- endif %}\n\n### 🌡️ Raum {{ t }} °C – {{ zone }}\n<sub>Bereiche: < 21.8 Notregel HmIP · < {{ sich }} Sicherheit EIN · {{ mn }} Minimum · Prognose-Zielband {{ ein | round(2) }}–{{ aus | round(2) }}{{ ' (Vorladen NT +0.2)' if vorladen else '' }} · ≥ {{ mfmax }} Abbruch Mittagsfenster · Prognose in 3 h: {{ p }} °C</sub>\n\n### 🗓️ Tagesablauf {{ 'Wochenende (ganztags Niedertarif)' if we else 'Werktag' }}\n| | Zeit | Regel | Temperaturbereich | Live | Bedingung jetzt |\n|:-:|---|---|---|:-:|---|\n| {{ mk(1) }} | {{ '00:00–24:00' if we else '21:00–06:00' }} | Niedertarif: Prognose-Steuerung{{ ' + Vorladen' if vorladen else '' }} | EIN Prognose < {{ ein | round(2) }} · AUS > {{ aus | round(2) }} | {{ lv_s }} | {{ (z(p < ein) ~ ' EIN (Prognose ' ~ p ~ ' °C) · ' ~ z(p > aus and t >= mn + 0.1) ~ ' AUS') if w == 1 else '' }} |\n{%- if not we %}\n| {{ mk(2) }} | 06:00–07:00 | Morgen halten: kein neuer Start, laufende Pumpe hält bis 07:00 | nur Sicherheit < {{ sich }} | {{ lv_m }} | {{ ((ok ~ ' Pumpe läuft → halten') if on else (no ~ ' Pumpe steht → kein Start')) if w == 2 else '' }} |\n| {{ mk(3) }} | 07:00–{{ hh(ms) }} | HT-Sperre morgens (Sonne/Nachwärme tragen) | nur Sicherheit < {{ sich }} | {{ lv_m }} | {{ (z(t < mn - 0.1) ~ ' Sicherheit (Raum ' ~ t ~ ' °C)') if w == 3 else '' }} |\n{%- endif %}\n| {{ mk(4) }} | {{ hh(ms) }}–{{ hh(me) }} | Mittagsfenster: Estrich am Stück laden | Prognose 21 Uhr < {{ mn }} · PV-Rest < {{ mfpv }} kWh · Abbruch ≥ {{ mfmax }} | {{ lv_m }} | {{ (z(p21 < mn) ~ ' 21 Uhr ' ~ p21 ~ ' °C · ' ~ z(pvrest < mfpv) ~ ' PV ' ~ pvrest ~ ' kWh · ' ~ z(t < mfmax) ~ ' Raum ' ~ t ~ ' °C') if w == 4 else '' }} |\n{%- if not we %}\n| {{ mk(5) }} | {{ hh(me) }}–19:00 | HT-Sperre abends | nur Sicherheit < {{ sich }} | {{ lv_m }} | {{ (z(t < mn - 0.1) ~ ' Sicherheit (Raum ' ~ t ~ ' °C)') if w == 5 else '' }} |\n| {{ mk(6) }} | 19:00–21:00 | Prognose-Steuerung (2 h vor Niedertarif) | EIN Prognose < {{ ein | round(2) }} · AUS > {{ aus | round(2) }} | {{ lv_s }} | {{ (z(p < ein) ~ ' EIN (Prognose ' ~ p ~ ' °C) · ' ~ z(p > aus and t >= mn + 0.1) ~ ' AUS') if w == 6 else '' }} |\n{%- endif %}\n\n{% if not mf -%}<sub>❌ Live = Regel noch nicht aktiv (Schalter «FBH Mittagsfenster aktiv» AUS). Bis dahin gilt in diesen Zeiten die Prognose-Steuerung (Smart-Komfort).</sub>\n{%- endif %}\n\n### 🛡️ Gilt immer (Vorrang)\n| | Regel | Temperaturbereich | Live | Bedingung jetzt |\n|:-:|---|---|:-:|---|\n| 🆘 | HmIP-Notregel | Raum < 21.8 | ✅ | {{ z(t < 21.8) }} Raum {{ t }} °C |\n| 🛡️ | Sicherheit EIN | Raum < {{ sich }} | {{ lv_s }} | {{ z(t < mn - 0.1) }} Raum {{ t }} °C |\n| 🪟 | Lüften: Zustand halten (Hibiscus, Kräuter, Küche + {{ nlm | int }} min) | bis Raum < {{ (mn - 0.5) | round(1) }} | {{ lv_s }} | {{ z(lueften) }} {{ ('offen' if offen > 0 else 'Nachlauf ' ~ hm(m_lueft)) if lueften else 'zu' }} |\n| ⏱️ | {{ 'Mindestlaufzeit ' ~ hm(mlz) if on else 'Mindestpause ' ~ hm(mp) }} | – | {{ lv_s }} | {{ z(dur >= (mlz if on else mp)) }} {{ 'läuft' if on else 'steht' }} seit {{ hm(dur) }} |\n| ☀️ | Sonnensperre bis 13:00 | PV-Rest ≥ {{ sschw }} kWh und Raum ≥ {{ mn }} | {{ lv_s }} | {{ z(sperre and t >= mn) }} PV-Rest {{ pvrest }} kWh |\n| ✋ | Hand-Pause 3 h nach Eingriff | – | {{ lv_s }} | {{ z(hand) }} {{ 'läuft' if hand else 'keine' }} |\n\n{#- Countdown -#}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.01) -%}\n{%- set tref = states('input_number.fbh_nachwaerme_referenz_aussen') | float(12) -%}\n{%- set fa = [[(ta + 8) / (tref + 8), 0.3] | max, 1] | min -%}\n{%- set l6 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_laufzeit_6h') | float(0) -%}\n{%- set nwf = states('input_number.fbh_nachwaerme_faktor') | float(0) -%}\n{%- set rate = k * (t - ta) + (nwf * fa if l6 > 0 else 0) -%}\n{%- set rate = [rate, 0.02] | max -%}\n{%- if not on %}\n\n### ⏱️ Countdown bis Einschalten\n{%- if t < mn - 0.1 %}\n**Jetzt** – Sicherheitsregel greift.\n{%- else -%}\n{%- set m_pause = [mp - dur, 0] | max -%}\n{%- set m_prog = ([p - ein, 0] | max) / rate * 60 if p >= ein else 0 -%}\n{%- if sperre and t >= mn -%}{%- set m_sperre = (today_at('13:00') - now()).total_seconds() / 60 -%}{%- else -%}{%- set m_sperre = 0 -%}{%- endif -%}\n{%- set m = [m_pause, m_prog, m_sperre, m_lueft] | max -%}\n{%- set grund = ('Lüften + Nachlauf' ~ (' (Fenster/Tür offen, frühestens)' if offen > 0 else '')) if m == m_lueft and m > 0 else 'Mindestpause' if m == m_pause and m > 0 else ('Sonnensperre bis 13:00' if m == m_sperre and m > 0 else 'Prognose sinkt unter ' ~ ein | round(2) ~ ' °C') -%}\n{%- if m <= 0 %}\n**Jetzt** – alle Bedingungen für EIN erfüllt{{ '' if aktiv else ' (im Beobachtungsmodus schaltet Smart nicht)' }}.\n{%- elif m > 720 %}\n**> 12 h** – Raum bleibt laut Prognose warm genug.\n{%- else %}\n## ≈ {{ hm(m) }} → ca. {{ (now() + timedelta(minutes=m)).strftime('%H:%M') }} Uhr\n<sub>Massgebend: {{ grund }} · geschätzt mit Abkühlung ≈ {{ rate | round(2) }} K/h (Aussen {{ ta | round(1) }} °C){{ ' · Niedertarif' if is_state('schedule.niedertarif','on') else '' }}</sub>\n{%- endif -%}\n{%- endif -%}\n{%- else %}\n\n### ⏱️ Restlaufzeit\n{%- set m_mlz = [mlz - dur, 0] | max %}\n{{ 'Mindestlaufzeit noch **' ~ hm(m_mlz) ~ '** (bis ca. ' ~ (now() + timedelta(minutes=m_mlz)).strftime('%H:%M') ~ ' Uhr), danach entscheidet die Prognose.' if m_mlz > 0 else 'Mindestlaufzeit erfüllt – AUS, sobald Prognose > ' ~ aus | round(2) ~ ' °C oder Sonnensperre greift.' }}\n{%- endif %}\n"
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 27,
-              "refresh_interval": 120,
-              "layout": {
-                "height": 420,
-                "margin": {
-                  "t": 70,
-                  "b": 90,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "range": [
-                    21.4,
-                    23.6
-                  ],
-                  "dtick": 0.2
-                },
-                "yaxis2": {
-                  "overlaying": "y",
-                  "visible": false,
-                  "range": [
-                    0,
-                    1
-                  ],
-                  "fixedrange": true
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "y": -0.1,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Raum Ist vs. Prognose mit Zielband – rechts von «jetzt» = Vorschau 3 h",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.08,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "jetzt",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x": "$ex new Date()",
-                    "y": 1.0,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 10,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ],
-                "shapes": [
-                  {
-                    "type": "line",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x0": "$ex new Date()",
-                    "x1": "$ex new Date()",
-                    "y0": 0,
-                    "y1": 1,
-                    "line": {
-                      "color": "#9e9e9e",
-                      "width": 1,
-                      "dash": "dot"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "name": "FBH-Pumpe EIN",
-                  "yaxis": "y2",
-                  "fill": "tozeroy",
-                  "fillcolor": "rgba(34,197,94,0.10)",
-                  "line": {
-                    "color": "rgba(34,197,94,0.3)",
-                    "width": 0.5,
-                    "shape": "hv"
-                  },
-                  "filters": [
-                    {
-                      "map_y": "y === \"on\" ? 1 : 0"
-                    }
-                  ]
-                },
-                {
-                  "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "name": "Raum Ist",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ffffff",
-                    "width": 2.5,
-                    "shape": "hv"
-                  }
-                },
-                {
-                  "entity": "sensor.wohnraum_prognose",
-                  "name": "Prognose (3 h vorher berechnet)",
-                  "time_offset": "3h",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.5,
-                    "dash": "dot"
-                  }
-                },
-                {
-                  "entity": "input_number.fbh_raum_minimum",
-                  "name": "Raum Minimum",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_ein_unter",
-                  "name": "Prognose-EIN",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end",
-                  "time_offset": "3h"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_aus_ueber",
-                  "name": "Prognose-AUS",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#22c55e",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end",
-                  "time_offset": "3h",
-                  "fill": "tonexty",
-                  "fillcolor": "rgba(34,197,94,0.10)"
-                }
-              ],
-              "time_offset": "3h"
-            },
-            {
-              "type": "markdown",
-              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set H = states('input_number.fbh_vorhalt_stunden') | float(3) -%}\n{%- set tr = [[states('sensor.wohnzimmer_homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_wohnraum_trend') | float(0), -0.5] | max, 0.5] | min -%}\n{%- set tr = [tr, 0] | max if is_state('binary_sensor.fbh_lueften_aktiv', 'on') else tr -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.01) -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set s = states('input_number.fbh_sonnenfaktor') | float(0) -%}\n{%- set pv = states('sensor.fbh_pv_prognose_vorhalt') | float(0) -%}\n{%- set ein = is_state('switch.homematic_ip_fbh_pumpe_hk_ii', 'on') -%}\n{%- set hb = states('input_number.fbh_heizbeitrag') | float(0) if ein else 0 -%}\n{%- set tref = states('input_number.fbh_nachwaerme_referenz_aussen') | float(12) -%}\n{%- set fa = [[(ta + 8) / (tref + 8), 0.3] | max, 1] | min -%}\n{%- set l6 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_laufzeit_6h') | float(0) -%}\n{%- set nw = 0 if ein else states('input_number.fbh_nachwaerme_faktor') | float(0) * ([l6, 6] | min) * fa -%}\n{%- macro v(x) -%}{{ ('+' if x >= 0 else '−') ~ '%.2f' | format(x | abs) }} K{%- endmacro -%}\n### 🧮 Prognose in {{ H | round(1) }} h – Bausteine\n| Baustein | Grundlage | Beitrag |\n|---|---|---|\n| Raum jetzt | HmIP Innen | **{{ t }} °C** |\n| Trend | {{ '%+.2f' | format(tr) }} K/h (60 min, max ±0.5{{ ', Lüften: nur ≥ 0' if is_state('binary_sensor.fbh_lueften_aktiv','on') else '' }}) × {{ H }} h × 0.5 | {{ v(tr * H * 0.5) }} |\n| Auskühlung | k {{ k }} × (Raum − Aussen {{ ta | round(1) }} °C) × {{ H }} h | {{ v(- k * (t - ta) * H) }} |\n| Sonne | {{ pv | round(2) }} kWh PV (nächste {{ H }} h) × {{ s }} | {{ v(s * pv) }} |\n| Heizbeitrag | {{ 'Pumpe EIN' if ein else 'Pumpe AUS → 0' }} | {{ v(hb) }} |\n| Nachwärme Estrich | {{ 'Pumpe EIN → 0' if ein else (l6 | round(1) ~ ' h Laufzeit (letzte 6 h) × ' ~ states('input_number.fbh_nachwaerme_faktor') ~ ' × Aussenfaktor ' ~ fa | round(2)) }} | {{ v(nw) }} |\n| **Prognose** | Summe | **{{ states('sensor.wohnraum_prognose') }} °C** |\n"
+              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set H = states('input_number.fbh_vorhalt_stunden') | float(3) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set s = states('input_number.fbh_sonnenfaktor') | float(0) -%}\n{%- set pv = states('sensor.fbh_pv_prognose_vorhalt') | float(0) -%}\n{%- set p0 = 1 if is_state('switch.homematic_ip_fbh_pumpe_hk_ii', 'on') else 0 -%}\n{%- set a1 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 -%}\n{%- set a2 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 -%}\n{%- set a3 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set b1 = states('input_number.fbh_rohr_0_1_5h') | float(0) -%}{%- set b2 = states('input_number.fbh_rohr_1_5_3h') | float(0) -%}{%- set b3 = states('input_number.fbh_rohr_3_4_5h') | float(0) -%}\n{%- set kf = states('input_number.fbh_kaeltefaktor') | float(0) -%}\n{%- set kalt = [5 - ta, 0] | max -%}\n{%- set pj = states('input_number.fbh_pumpe_jetzt') | float(0) -%}\n{%- macro v(x) -%}{{ ('+' if x >= 0 else '−') ~ '%.2f' | format(x | abs) }} K{%- endmacro -%}\n### 🧮 Prognose in {{ H | round(0) }} h – Bausteine\n| Baustein | Grundlage | Beitrag |\n|---|---|---|\n| Raum jetzt | HmIP Innen | **{{ t }} °C** |\n| Auskühlung | k {{ k }} × (Raum − Aussen {{ ta | round(1) }} °C) × {{ H }} h | {{ v(- k * (t - ta) * H) }} |\n| Wärme im Estrich | Pumpe lief vor 0–1.5 h {{ (a1*100) | round(0) }} % × {{ b1 }} · 1.5–3 h {{ (a2*100) | round(0) }} % × {{ b2 }} · 3–4.5 h {{ (a3*100) | round(0) }} % × {{ b3 }} | {{ v(b1*a1 + b2*a2 + b3*a3) }} |\n| Kältezuschlag | Ø Laufanteil {{ ((a1+a2+a3+p0)/4*100) | round(0) }} % × (5 − Aussen) {{ kalt | round(1) }} K × {{ kf }} | {{ v((a1+a2+a3+p0)/4*kalt*kf) }} |\n| Pumpe jetzt | {{ 'EIN' if p0 else 'AUS' }} × {{ pj }} | {{ v(pj * p0) }} |\n| Sonne | {{ pv | round(2) }} kWh PV-Prognose (nächste {{ H | round(0) }} h) × {{ s }} | {{ v(s * pv) }} |\n| **Prognose 3 h** | Summe | **{{ states('sensor.wohnraum_prognose') }} °C** |\n| Weitblick 5 h | Prognose + {{ states('input_number.fbh_weitblick_pumpe') }} × (Pumpe jetzt − Anteil 3–4.5 h) | {{ states('sensor.wohnraum_prognose_weitblick') }} °C |\n| Prognose 06 Uhr | gleiche Bausteine ohne Pumpe, Korrektur {{ states('input_number.fbh_korrektur_06_uhr') }} K | {{ states('sensor.wohnraum_prognose_06_uhr') }} °C |\n\n<sub>Modell 29.11.2026, angepasst an 10 Tage 5-min-Daten (19.–29.11., 1700 Fälle ohne Lüften): Fehler nach 3 h ±0.12 K, ohne Verzerrung in allen Aussenbereichen (vorher ±0.24 K und im Mittel 0.15 K zu pessimistisch). Koeffizienten gelten für 3 h / 5 h.</sub>\n"
             },
             {
               "type": "entities",
@@ -1665,45 +1676,58 @@
                   "name": "Sonnenfaktor s"
                 },
                 {
-                  "entity": "input_number.fbh_heizbeitrag",
-                  "name": "Heizbeitrag"
+                  "entity": "input_number.fbh_rohr_0_1_5h",
+                  "name": "Estrich: Pumpe vor 0–1.5 h"
                 },
                 {
-                  "entity": "input_number.fbh_nachwaerme_faktor",
-                  "name": "Nachwärme-Faktor"
+                  "entity": "input_number.fbh_rohr_1_5_3h",
+                  "name": "Estrich: Pumpe vor 1.5–3 h"
                 },
                 {
-                  "entity": "input_number.fbh_nachwaerme_referenz_aussen",
-                  "name": "Nachwärme Referenz aussen"
+                  "entity": "input_number.fbh_rohr_3_4_5h",
+                  "name": "Estrich: Pumpe vor 3–4.5 h"
                 },
                 {
-                  "entity": "input_number.fbh_vorladen_pv_morgen_unter",
-                  "name": "Vorladen wenn PV morgen <"
+                  "entity": "input_number.fbh_pumpe_jetzt",
+                  "name": "Pumpe jetzt"
                 },
                 {
-                  "entity": "input_number.fbh_vorladen_tmax_morgen_unter",
-                  "name": "Vorladen wenn Tmax morgen <"
+                  "entity": "input_number.fbh_kaeltefaktor",
+                  "name": "Kältezuschlag"
+                },
+                {
+                  "entity": "input_number.fbh_weitblick_pumpe",
+                  "name": "Weitblick: Pumpe"
+                },
+                {
+                  "entity": "input_number.fbh_korrektur_06_uhr",
+                  "name": "Korrektur Prognose 06 Uhr"
+                },
+                {
+                  "type": "section",
+                  "label": "Nachladen 06 Uhr"
+                },
+                {
+                  "entity": "input_number.fbh_nachladen_ziel_06_uhr",
+                  "name": "Nachladen: Ziel 06 Uhr"
+                },
+                {
+                  "entity": "input_number.fbh_totzeit_stunden",
+                  "name": "Totzeit FBH (Start = 06:00 − Totzeit)"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "title": "FBH Lernphase Prognose",
-          "path": "fbh-lernphase",
-          "icon": "mdi:table-clock",
-          "cards": [
-            {
-              "type": "markdown",
-              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set th = states('sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0) -%}\n{%- set band = '> 10 °C' if ta > 10 else ('5–10 °C' if ta >= 5 else ('0–5 °C' if ta >= 0 else '< 0 °C')) -%}\n{%- set tref = states('input_number.fbh_nachwaerme_referenz_aussen') | float(12) -%}\n{%- set fa = [[(ta + 8) / (tref + 8), 0.3] | max, 1] | min -%}\n## 🌡️ Aktueller Aussenbereich: **{{ band }}**\nmet.no-Mittel 6 h **{{ ta }} °C** · HmIP Unterstand {{ th }} °C · Raum {{ t }} °C\n\n| Modell jetzt | Wert |\n|---|---|\n| Auskühlfaktor k | {{ k }} K/h/K |\n| Auskühlung ohne FBH (Modell) | {{ (k * (t - ta)) | round(2) }} K/h |\n| Nachwärme-Aussenfaktor fa | {{ fa | round(2) }} → {{ (states('input_number.fbh_nachwaerme_faktor') | float(0) * fa) | round(3) }} K je h Laufzeit |\n| Vorhalt H | {{ states('input_number.fbh_vorhalt_stunden') }} h |\n| Modus | {{ '🟢 LIVE' if is_state('input_boolean.fbh_smart_aktiv','on') else '👁️ Beobachtung (HmIP schaltet)' }} |\n"
             },
             {
               "type": "markdown",
-              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set akt = 0 if ta > 10 else (1 if ta >= 5 else (2 if ta >= 0 else 3)) -%}\n{%- set rows = [\n ['> 10 °C', '0.008 (vorläufig)', '~0.08–0.1 K/h', '2–3 h', '0.1 K', '3 h', '16./17., 17./18., 18./19.11.'],\n ['5–10 °C', '0.008', '~0.1–0.12 K/h', '~4 h', '~0.08 K', '3 h (Kandidat 5 h)', '20./21.11.'],\n ['0–5 °C', 'offen (0.008)', '14.11. abends ~0.2 K/h', 'offen (> 4 h?)', '0.1 × fa', 'offen', 'fehlt'],\n ['< 0 °C', 'offen', 'offen', 'offen', '0.03 K', 'offen', 'fehlt']\n] -%}\n### 📋 Prognosetabelle je Aussenbereich (Lernphase)\n<sub>Aussen = met.no-Mittel 6 h · Zielband fix (Minimum 22.3, EIN 22.4, AUS 22.5 °C) · ▶ = aktueller Bereich · nachgeführt nach jeder Nachtauswertung</sub>\n\n| | Aussen | k (K/h/K) | Auskühlung ohne FBH | Totzeit FBH | Nachwärme je h Laufzeit | Vorhalt EIN | Messnächte |\n|:-:|---|---|---|---|---|---|---|\n{% for r in rows -%}\n| {{ '▶' if loop.index0 == akt else '' }} | {{ '**' ~ r[0] ~ '**' if loop.index0 == akt else r[0] }} | {{ r[1] }} | {{ r[2] }} | {{ r[3] }} | {{ r[4] }} | {{ r[5] }} | {{ r[6] }} |\n{% endfor %}"
+              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set th = states('sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0) -%}\n{%- set band = '> 10 °C' if ta > 10 else ('5–10 °C' if ta >= 5 else ('0–5 °C' if ta >= 0 else '< 0 °C')) -%}\n## 🌡️ Aktueller Aussenbereich: **{{ band }}**\nmet.no-Mittel 6 h **{{ ta }} °C** · HmIP Unterstand {{ th }} °C · Raum {{ t }} °C\n\n| Modell jetzt | Wert |\n|---|---|\n| Auskühlfaktor k | {{ k }} K/h/K |\n| Auskühlung ohne FBH (Modell) | {{ (k * (t - ta)) | round(2) }} K/h |\n| Wärme im Estrich (3 h) | {{ (states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100) | round(2) }} K |\n| Vorhalt H | {{ states('input_number.fbh_vorhalt_stunden') }} h |\n| Modus | {{ '🟢 LIVE' if is_state('input_boolean.fbh_smart_aktiv','on') else '👁️ Beobachtung (HmIP schaltet)' }} |\n"
             },
             {
               "type": "markdown",
-              "content": "### 🌙 Messprotokoll Nächte\n| Nacht | Aussen met.no / HmIP | Auskühlung ohne FBH | Nachwärme nach AUS | Totzeit | Prognosefehler 3 h | WP kWh (NT-Anteil) | Wärmeindex 18–08 (Laufzeit × Ø Spreizung) | Raum min. |\n|---|---|---|---|---|---|---|---|---|\n| 18./19.11. | – / 9.5–11.9 °C | – | +0.2 K nach 6.5 h Laufzeit | > 3 h | Smart zu tief (hätte ab 04:00 unnötig EIN) | 13.0 (91 %) | 46.9 K·h (8.7 h × 5.4 K) | 22.1 °C |\n| 20./21.11. | 6.0 / 8.2 °C | 0.1–0.12 K/h | +0.1 K (Peak nach 1.7 h), netto +0.3 K nach 3.5 h | ~4 h | −0.15 … −0.25 K (k 0.01) | 18.7 (83 %) | 50.0 K·h (8.3 h × 6.1 K) | 22.1 °C |\n| 21./22.11. (Sa/So) | 3.4–4.5 / 4.6–6.5 °C | ~0.1–0.14 K/h (17–21 Uhr) | +0.1 K nach 8.8 h Laufzeit (dann Sonne) | ~7 h (EIN 21:25 → Anstieg 04:28) | – (Beobachtung, HmIP schaltet) | 18.4 21–07 Uhr (100 %, Wochenende) | 56.7 K·h (9.2 h × 6.2 K) | 22.1 °C |\n| 22./23.11. | 3.1–3.9 / 5.0 °C | ~0.06 K/h (noch mit Nachwärme) | 22.5–22.6 bis 3.5 h, 7 h ≥ 22.3 nach 5 h Laufzeit | ~4 h | −0.08 … −0.26 K (zu pessimistisch) | 22.7 17–11 Uhr (58 %) | 54.1 K·h (8.0 h × 6.8 K) | 22.1 °C |\n| 23./24.11. LIVE | 1.5–2.3 / 2.7 °C | – (FBH lief) | +0.1 K (Peak 03:09), 4 h ≥ 22.5 nach 7.6 h Laufzeit | ~5 h (inkl. Lüften) | ±0 … −0.36 K | 26.9 18–08:30 Uhr (55 %) | 71.4 K·h (10.4 h × 6.9 K) | 21.9 °C |\n| 24./25.11. LIVE | ~3.6 / 2.2–2.9 °C | nicht messbar (Istwert 22.6 bis 23:55 eingefroren) | +0.1 K, ~6 h ≥ 22.5 nach 2 h Laufzeit | ~5 h (EIN 23:55 → Anstieg 05:05) | −0.10 … −0.14 K (zu optimistisch) | 21.9 18–08 Uhr (73 %) | 52.0 K·h (7.3 h × 7.2 K) | 22.1 °C |\n\n**Wärmeindex letzte Nacht (live): {{ states('sensor.fbh_warmeindex_nacht') }} K·h** · {{ state_attr('sensor.fbh_warmeindex_nacht','h1') }} h × Ø {{ state_attr('sensor.fbh_warmeindex_nacht','s1') }} K · aussen HmIP Ø {{ state_attr('sensor.fbh_warmeindex_nacht','a1') }} °C <sub>(Index = Summe Spreizung VL−RL HK-II × Zeit bei FBH aktiv; relativ, ∝ eingebrachter Wärme bei konstantem Durchfluss)</sub>\n\n<sub>Änderungen: 21.11. 18:31 k 0.01 → 0.008 · 22.11. k 0.006, Heizkurve HK1 0.62 / HK2 0.51 · 23.11. 16:15 Smart-Komfort LIVE · 24.11. 19:00 Mittagsfenster LIVE · 25.11. ~17:05 Weitblick 5 h (bei < 5 °C), Nachtladen ab 21:30 vor Werktag, Abkühltrend bei eingefrorenem Istwert, Morgen-AUS 05:30 · 25.11. 21:56 Taco Essen/Mael zu, Spielen auf · 25.11. 22:15 Wärmeindex-Sensor. Nächste Ausbauschritte nach der Lernphase: Parameter je Bereich automatisch, lernende Korrektur.</sub>"
+              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set akt = 0 if ta > 10 else (1 if ta >= 5 else (2 if ta >= 0 else 3)) -%}\n{%- set rows = [\n ['> 10 °C', 'nicht gemessen (seit 19.11. keine Nacht > 10 °C) → Modell 0.005', '~0.08–0.1 K/h', '2–3 h', '+0.1 K', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~13 kWh', '16./17.–18./19.11.'],\n ['5–10 °C', '0.0048 → Modell 0.005', '~0.1–0.12 K/h', '~4 h', '+0.1 K (Peak nach 1.7 h)', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~19 kWh', '20./21.11.'],\n ['0–5 °C', '0.0049 → Modell 0.005', '~0.1–0.14 K/h', '4–5 h', '+0.1 K, 4–6 h ≥ 22.5 nach 2–7 h Lauf', '~±0 … +0.05 K/h', 'Weitblick 5 h', '18–27 kWh', '21./22.–25./26.11., Tag 27.11.'],\n ['< 0 °C', '0.0055 → Modell 0.005 + Kältezuschlag', '~0.09–0.12 K/h', '3.5–5 h', '+0.1–0.2 K; Takt 2 h EIN / 1 h AUS hält 22.5', '+0.03 … +0.1 K/h (Heizbeitrag 0.5 K / 3 h)', 'Weitblick 5 h + Heizbeitrag', '27.5–38.5 kWh · Verdichter ~73 % (Reserve)', '26./27., 27./28., 28./29.11.']\n] -%}\n### 📋 Prognosetabelle je Aussenbereich (Lernphase)\n<sub>Aussen = met.no-Mittel 6 h · Tag 06:00–21:30: EIN Prognose < 22.2, AUS > 22.5 · Nacht 21:30–06:00: Nachtpause ≥ 22.5, Ziel 06:00 22.5–22.6 · ▶ = aktueller Bereich · Stand 29.11.2026</sub>\n\n| | Aussen | k (K/h/K) | Auskühlung ohne FBH | Totzeit FBH | Nachwärme nach AUS | Netto bei Pumpe EIN | Vorhalt EIN | WP Nacht 18–11 | Messnächte |\n|:-:|---|---|---|---|---|---|---|---|---|\n{% for r in rows -%}\n| {{ '▶' if loop.index0 == akt else '' }} | {{ '**' ~ r[0] ~ '**' if loop.index0 == akt else r[0] }} | {{ r[1] }} | {{ r[2] }} | {{ r[3] }} | {{ r[4] }} | {{ r[5] }} | {{ r[6] }} | {{ r[7] }} | {{ r[8] }} |\n{% endfor %}\n<sub>< 0 °C, Nacht 28./29. (met.no −2.0 … −2.8 °C): WP-Verdichter 18–08 Uhr 10.3 von 14 h in Betrieb (73 %), dazu 3 FBH-Pausen à 1 h ohne Raumverlust → WP nicht an der Leistungsgrenze. Strom im Lauf 3.4–3.9 kW, Heizleistung geschätzt ~10–11 kW (AZ ~3), Ø Bedarf Heizung ~7 kW. Erkenntnis: bei Frost reicht ein Takt 2 h EIN / 1 h AUS, um 22.5 °C zu halten; k (Fit 29.11. mit Wärme im Estrich getrennt gerechnet): 0.0048–0.0055 in allen Bereichen → ein k = 0.005 für alle; die früheren Unterschiede je Bereich kamen von der Estrich-Wärme, nicht von der Gebäudehülle. Ein k je Bereich verbessert die Prognose nicht (±0.135 statt ±0.133 K).</sub>"
+            },
+            {
+              "type": "markdown",
+              "content": "### 🌙 Messprotokoll Nächte\n| Nacht | Aussen met.no / HmIP | Auskühlung ohne FBH | Nachwärme nach AUS | Totzeit | Prognosefehler 3 h | WP kWh (NT-Anteil) | Wärmeindex 18–08 (Laufzeit × Ø Spreizung) | Raum min. |\n|---|---|---|---|---|---|---|---|---|\n| 18./19.11. | – / 9.5–11.9 °C | – | +0.2 K nach 6.5 h Laufzeit | > 3 h | Smart zu tief (hätte ab 04:00 unnötig EIN) | 13.0 (91 %) | 46.9 K·h (8.7 h × 5.4 K) | 22.1 °C |\n| 20./21.11. | 6.0 / 8.2 °C | 0.1–0.12 K/h | +0.1 K (Peak nach 1.7 h), netto +0.3 K nach 3.5 h | ~4 h | −0.15 … −0.25 K (k 0.01) | 18.7 (83 %) | 50.0 K·h (8.3 h × 6.1 K) | 22.1 °C |\n| 21./22.11. (Sa/So) | 3.4–4.5 / 4.6–6.5 °C | ~0.1–0.14 K/h (17–21 Uhr) | +0.1 K nach 8.8 h Laufzeit (dann Sonne) | ~7 h (EIN 21:25 → Anstieg 04:28) | – (Beobachtung, HmIP schaltet) | 18.4 21–07 Uhr (100 %, Wochenende) | 56.7 K·h (9.2 h × 6.2 K) | 22.1 °C |\n| 22./23.11. | 3.1–3.9 / 5.0 °C | ~0.06 K/h (noch mit Nachwärme) | 22.5–22.6 bis 3.5 h, 7 h ≥ 22.3 nach 5 h Laufzeit | ~4 h | −0.08 … −0.26 K (zu pessimistisch) | 22.7 17–11 Uhr (58 %) | 54.1 K·h (8.0 h × 6.8 K) | 22.1 °C |\n| 23./24.11. LIVE | 1.5–2.3 / 2.7 °C | – (FBH lief) | +0.1 K (Peak 03:09), 4 h ≥ 22.5 nach 7.6 h Laufzeit | ~5 h (inkl. Lüften) | ±0 … −0.36 K | 26.9 18–08:30 Uhr (55 %) | 71.4 K·h (10.4 h × 6.9 K) | 21.9 °C |\n| 24./25.11. LIVE | ~3.6 / 2.2–2.9 °C | nicht messbar (Istwert 22.6 bis 23:55 eingefroren) | +0.1 K, ~6 h ≥ 22.5 nach 2 h Laufzeit | ~5 h (EIN 23:55 → Anstieg 05:05) | −0.10 … −0.14 K (zu optimistisch) | 21.9 18–08 Uhr (73 %) | 52.0 K·h (7.3 h × 7.2 K) | 22.1 °C |\n| 25./26.11. LIVE (Weitblick, Nachtladen) | 0.7–2.0 / 0.9–3.1 °C (Ø 2.7) | ~0.12 K/h tagsüber (08:46–12:13, ohne FBH) | +0.1 K (Peak 22.9 04:00–07:02), 6.4 h ≥ 22.6 nach 6.9 h Laufzeit | ~5 h (EIN 20:40 → Anstieg 01:51) | ±0 (05 Uhr) … −0.15 K (07–09 Uhr, zu optimistisch) | 20.6 18–11 Uhr (88 %) | 48.1 K·h (6.7 h × 7.2 K) | 22.6 °C nachts · ⚠️ Tag 26.11.: 21.9 °C (< 22.3 ab 10:59, Mittagsfenster ~17 kWh HT) |\n| 26./27.11. LIVE (Band halten) | ~−0.7 / Ø 1.0 °C | – (FBH lief) | 22.8–22.9 °C 03:48–10:56 (7 h > 22.7, Überschuss) | – | Heizbeitrag Modell −0.04, Ist +0.1 K/h | 29.3 18–11 Uhr (72 %) | 84.7 K·h (12.9 h × 6.6 K) | 22.2 °C (abends) · 06:00 22.9 |\n| 27./28.11. (Fr/Sa) | −1.5 … −2.3 / Ø 0.7 °C | ~0.09 K/h (22:48–02:16, Nachwärme klingt ab) | +0.2 K (22.7 nach 1.7 h), 5.2 h ≥ 22.6 nach 2.1 h Lauf | ~5 h (EIN 00:34 → Anstieg 05:44) | Weitblick −0.5 K zu pessimistisch (03:30) → Heizbeitrag 0.5 | 27.5 18–11 Uhr (80 %) | 74.8 K·h (10.9 h × 6.9 K) | 22.4 °C · 06:00 22.5 |\n| 28./29.11. (Sa/So, Vereinfachung + Heizbeitrag 0.5) | −2.0 … −2.8 / Ø −1.0, min −2.9 °C | ~0.12 K/h (16:07–17:50, in der Totzeit) | Takt 2 h EIN / 1 h AUS (23:54, 02:56) hält 22.5 °C 00:46–07:41 | ~3.5 h (EIN 16:07 → Anstieg 19:34) | Prognose 06 Uhr −0.13 K; Tag-Prognose 06:00 ohne Heizbeitrag −0.35 K → Lauf 06–08 unnötig | 38.5 18–11 Uhr (100 %, WE), davon WW 6.4 · Verdichter 73 % | 100.1 K·h (13.6 h × 7.4 K) | 22.2 °C (17:50) · 06:00 22.5 ✓ · ⚠️ Tag 29.11.: 23.2 °C (Sonne + Lauf 06–08) |\n\n**Wärmeindex letzte Nacht (live): {{ states('sensor.fbh_warmeindex_nacht') }} K·h** · {{ state_attr('sensor.fbh_warmeindex_nacht','h1') }} h × Ø {{ state_attr('sensor.fbh_warmeindex_nacht','s1') }} K · aussen HmIP Ø {{ state_attr('sensor.fbh_warmeindex_nacht','a1') }} °C <sub>(Index = Summe Spreizung VL−RL HK-II × Zeit bei FBH aktiv; relativ, ∝ eingebrachter Wärme bei konstantem Durchfluss)</sub>\n\n<sub>Änderungen: 21.11. 18:31 k 0.01 → 0.008 · 22.11. k 0.006, Heizkurve HK1 0.62 / HK2 0.51 · 23.11. 16:15 Smart-Komfort LIVE · 24.11. 19:00 Mittagsfenster LIVE · 25.11. ~17:05 Weitblick 5 h (bei < 5 °C), Nachtladen ab 21:30 vor Werktag, Abkühltrend bei eingefrorenem Istwert, Morgen-AUS 05:30 · 25.11. 21:56 Taco Essen/Mael zu, Spielen auf · 25.11. 22:15 Wärmeindex-Sensor. · 26.11.: Befund Nacht-AUS 03:34 zu früh vor kaltem Tag, Mittagsfenster 12:00 zu spät (Totzeit ~5 h) – Vorschläge in HA_FBH_Bilanz. 28.11. 11:51 Heizbeitrag 0.5 + Weitblick mit Heizbeitrag · 28.11. 13:22 Vereinfachung (kein Vorladen, Nachtpause 22.5, Ziel 06:00 22.6, HT/NT egal) · 28.11. 16:05 WW 53 °C / Hysterese 7 K. Nächste Ausbauschritte nach der Lernphase: Parameter je Bereich automatisch, lernende Korrektur.</sub>"
             },
             {
               "type": "custom:plotly-graph",
