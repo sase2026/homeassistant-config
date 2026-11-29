@@ -944,8 +944,966 @@
                   ]
                 }
               ]
+            },
+            {
+              "cards": [
+                {
+                  "content": "## 📊 PVA 4 kWp – Auswertung aus Excel\n<sub>Blatt `PV_Uebersicht` · Stand 29.11.2026 · 2026 provisorisch (Jan.–29.11., Netzwerte Shelly korrigiert / Ecolabor)</sub>\n\n| Jahr | Produktion | Einspeisung | Eigenverbr. | EV-Quote | Netzbezug | Ø Preis | Ertrag Einsp. | Ersparnis EV | LEG | **Nutzen** | Kumuliert |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| 2021 | 3'608 | 2'231 | 1'378 | 38.2 % | 9'128 | 0.183 | 172 | 252 | 0 | **424** | −7'827 |\n| 2022 | 3'922 | 2'670 | 1'252 | 31.9 % | 6'912 | 0.183 | 307 | 229 | 0 | **536** | −7'291 |\n| 2023 | 3'495 | 2'360 | 1'135 | 32.5 % | 7'464 | 0.277 | 428 | 315 | 0 | **742** | −6'548 |\n| 2024 | 3'156 | 2'045 | 1'111 | 35.2 % | 7'713 | 0.292 | 317 | 324 | 0 | **641** | −5'907 |\n| 2025 | 3'419 | 2'230 | 1'189 | 34.8 % | 7'208 | 0.291 | 234 | 346 | 0 | **581** | −5'327 |\n| 2026 * | 3'478 | 2'067 | 1'411 | 40.6 % | 4'471 | 0.301 | 188 | 425 | 26 | **639** | −4'688 |\n| Ø 21–25 | 3'520 | 2'307 | 1'213 | 34.5 % | 7'685 | 0.245 | 292 | 293 | 0 | **585** | |\n\n<sub>kWh bzw. CHF · Ø Preis = gewichteter Bezugspreis HT/NT [CHF/kWh] · Kumuliert = Summe Nutzen minus Investition · * provisorisch</sub>",
+                  "type": "markdown"
+                },
+                {
+                  "config": {
+                    "displayModeBar": false
+                  },
+                  "entities": [
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#ff9800"
+                      },
+                      "name": "Produktion",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [3608, 3922, 3495, 3156, 3419, 3478]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#4caf50"
+                      },
+                      "name": "Eigenverbrauch",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [1378, 1252, 1135, 1111, 1189, 1411]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#7b1fa2"
+                      },
+                      "name": "Einspeisung",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [2231, 2670, 2360, 2045, 2230, 2067]"
+                    },
+                    {
+                      "entity": "",
+                      "line": {
+                        "color": "#e0e0e0",
+                        "shape": "linear",
+                        "width": 1.5
+                      },
+                      "mode": "lines+markers",
+                      "name": "EV-Quote",
+                      "type": "scatter",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [38.2, 31.9, 32.5, 35.2, 34.8, 40.6]",
+                      "yaxis": "y2"
+                    }
+                  ],
+                  "hours_to_show": 1,
+                  "layout": {
+                    "annotations": [
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 20
+                        },
+                        "showarrow": false,
+                        "text": "PVA 4 kWp: Energie pro Jahr",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.13,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      },
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 11
+                        },
+                        "showarrow": false,
+                        "text": "kWh · Linie = Eigenverbrauchsquote (rechts) · 2026 provisorisch",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.04,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      }
+                    ],
+                    "barmode": "group",
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "height": 390,
+                    "legend": {
+                      "orientation": "h",
+                      "x": 0,
+                      "xanchor": "left",
+                      "y": -0.2,
+                      "yanchor": "top",
+                      "font": {
+                        "size": 10
+                      }
+                    },
+                    "margin": {
+                      "b": 95,
+                      "l": 60,
+                      "r": 55,
+                      "t": 75
+                    },
+                    "paper_bgcolor": "rgba(0,0,0,0)",
+                    "plot_bgcolor": "rgba(0,0,0,0)",
+                    "showlegend": true,
+                    "xaxis": {
+                      "color": "#9e9e9e",
+                      "showgrid": false,
+                      "type": "category",
+                      "range": [
+                        -0.5,
+                        5.5
+                      ],
+                      "fixedrange": true,
+                      "automargin": true
+                    },
+                    "yaxis": {
+                      "color": "#9e9e9e",
+                      "gridcolor": "#2a2a2a",
+                      "rangemode": "tozero",
+                      "showgrid": true,
+                      "tickformat": "~s",
+                      "ticksuffix": " kWh",
+                      "fixedrange": true
+                    },
+                    "yaxis2": {
+                      "color": "#9e9e9e",
+                      "overlaying": "y",
+                      "range": [
+                        0,
+                        60
+                      ],
+                      "showgrid": false,
+                      "side": "right",
+                      "ticksuffix": " %",
+                      "automargin": true,
+                      "dtick": 10
+                    }
+                  },
+                  "refresh_interval": 86400,
+                  "type": "custom:plotly-graph"
+                },
+                {
+                  "config": {
+                    "displayModeBar": false
+                  },
+                  "entities": [
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#7b1fa2"
+                      },
+                      "name": "Ertrag Einspeisung",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [172, 307, 428, 317, 234, 188]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#4caf50"
+                      },
+                      "name": "Ersparnis Eigenverbrauch",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [252, 229, 315, 324, 346, 425]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#03a9f4"
+                      },
+                      "name": "LEG-Vorteil",
+                      "type": "bar",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                      "y": "$ex [0, 0, 0, 0, 0, 26]"
+                    }
+                  ],
+                  "hours_to_show": 1,
+                  "layout": {
+                    "annotations": [
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 20
+                        },
+                        "showarrow": false,
+                        "text": "PVA 4 kWp: Nutzen pro Jahr",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.13,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      },
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 11
+                        },
+                        "showarrow": false,
+                        "text": "CHF · Ø 2021–2025: 585 CHF/Jahr",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.04,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      }
+                    ],
+                    "barmode": "stack",
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "height": 390,
+                    "legend": {
+                      "orientation": "h",
+                      "x": 0,
+                      "xanchor": "left",
+                      "y": -0.2,
+                      "yanchor": "top",
+                      "font": {
+                        "size": 10
+                      }
+                    },
+                    "margin": {
+                      "b": 95,
+                      "l": 60,
+                      "r": 55,
+                      "t": 75
+                    },
+                    "paper_bgcolor": "rgba(0,0,0,0)",
+                    "plot_bgcolor": "rgba(0,0,0,0)",
+                    "showlegend": true,
+                    "xaxis": {
+                      "color": "#9e9e9e",
+                      "showgrid": false,
+                      "type": "category",
+                      "range": [
+                        -0.5,
+                        5.5
+                      ],
+                      "fixedrange": true,
+                      "automargin": true
+                    },
+                    "yaxis": {
+                      "color": "#9e9e9e",
+                      "gridcolor": "#2a2a2a",
+                      "rangemode": "tozero",
+                      "showgrid": true,
+                      "ticksuffix": " CHF",
+                      "fixedrange": true
+                    }
+                  },
+                  "refresh_interval": 86400,
+                  "type": "custom:plotly-graph"
+                },
+                {
+                  "content": "### 💰 ROI auf einen Blick\n| Kennzahl | Wert |\n|---|---:|\n| Investition netto (PVA 8'301 + Elektriker 1'500 − KLEIV 1'550) | **8'251 CHF** |\n| Nutzen bisher 2021–2026 | 3'563 CHF |\n| Noch nicht zurückverdient | 4'688 CHF |\n| Ø Nutzen pro Jahr (2021–2025) | 585 CHF |\n| Einfache Rendite pro Jahr | 7.1 % |\n| Amortisationszeit | 14.1 Jahre |\n| **Voraussichtlich amortisiert** | **2035** |\n| Gewinn über 25 Jahre (bis 2045) | 5'727 CHF |\n\n<sub>Nutzen = Ertrag Einspeisung + Ersparnis Eigenverbrauch (× Ø Bezugspreis) + LEG-Vorteil. Prognose ab 2027 = Ø 2021–2025, −0.5 %/Jahr.</sub>",
+                  "type": "markdown"
+                },
+                {
+                  "config": {
+                    "displayModeBar": false
+                  },
+                  "entities": [
+                    {
+                      "entity": "",
+                      "fill": "tozeroy",
+                      "fillcolor": "rgba(76,175,80,0.10)",
+                      "line": {
+                        "color": "#4caf50",
+                        "shape": "linear",
+                        "width": 2.5
+                      },
+                      "mode": "lines+markers",
+                      "name": "Ist",
+                      "type": "scatter",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\", \"2027\", \"2028\", \"2029\", \"2030\", \"2031\", \"2032\", \"2033\", \"2034\", \"2035\", \"2036\", \"2037\", \"2038\", \"2039\", \"2040\", \"2041\", \"2042\", \"2043\", \"2044\", \"2045\"]",
+                      "y": "$ex [-7827, -7291, -6548, -5907, -5327, -4688, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]"
+                    },
+                    {
+                      "entity": "",
+                      "line": {
+                        "color": "#ff9800",
+                        "dash": "dash",
+                        "shape": "linear",
+                        "width": 2
+                      },
+                      "mode": "lines",
+                      "name": "Prognose",
+                      "type": "scatter",
+                      "x": "$ex [\"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\", \"2027\", \"2028\", \"2029\", \"2030\", \"2031\", \"2032\", \"2033\", \"2034\", \"2035\", \"2036\", \"2037\", \"2038\", \"2039\", \"2040\", \"2041\", \"2042\", \"2043\", \"2044\", \"2045\"]",
+                      "y": "$ex [null, null, null, null, null, -4688, -4114, -3544, -2977, -2412, -1850, -1291, -735, -181, 369, 917, 1462, 2005, 2545, 3082, 3616, 4148, 4677, 5203, 5727]"
+                    }
+                  ],
+                  "hours_to_show": 1,
+                  "layout": {
+                    "annotations": [
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 20
+                        },
+                        "showarrow": false,
+                        "text": "Amortisation PVA 4 kWp",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.13,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      },
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 11
+                        },
+                        "showarrow": false,
+                        "text": "kumulierter Nutzen minus Investition 8'251 CHF · Nulllinie erreicht ca. 2035",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.04,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      }
+                    ],
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "height": 420,
+                    "legend": {
+                      "orientation": "h",
+                      "x": 0,
+                      "xanchor": "left",
+                      "y": -0.3,
+                      "yanchor": "top",
+                      "font": {
+                        "size": 10
+                      }
+                    },
+                    "margin": {
+                      "b": 115,
+                      "l": 60,
+                      "r": 55,
+                      "t": 75
+                    },
+                    "paper_bgcolor": "rgba(0,0,0,0)",
+                    "plot_bgcolor": "rgba(0,0,0,0)",
+                    "showlegend": true,
+                    "xaxis": {
+                      "color": "#9e9e9e",
+                      "dtick": 2,
+                      "showgrid": false,
+                      "type": "category",
+                      "range": [
+                        -0.5,
+                        24.5
+                      ],
+                      "fixedrange": true,
+                      "tickangle": -45,
+                      "automargin": true
+                    },
+                    "yaxis": {
+                      "color": "#9e9e9e",
+                      "gridcolor": "#2a2a2a",
+                      "showgrid": true,
+                      "ticksuffix": " CHF",
+                      "zeroline": true,
+                      "zerolinecolor": "#e0e0e0",
+                      "zerolinewidth": 2,
+                      "fixedrange": true
+                    }
+                  },
+                  "refresh_interval": 86400,
+                  "type": "custom:plotly-graph"
+                },
+                {
+                  "content": "### 📅 Monatswerte 2026 (4 kWp)\n| Monat | Produktion | Einsp. HT | Einsp. NT | Eigenverbr. | Bezug HT | Bezug NT | davon WP | Haus o. WP | Quelle |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---|\n| Jan. | 87.8 | 44.0 | 0.0 | 43.8 | – | – | – | – | <sub>Einspeisung geschätzt (Anteil Jan. 2025); Bezug/WP/Haus fehlen (HA erst ab 29.01.) → Primeo</sub> |\n| Feb. | 155.2 | 68.9 | 16.0 | 70.3 | 292.7 | 588.7 | 753.8 | 198.1 | <sub>Shelly × Ø-Korrektur Q2/Q3 (prov.)</sub> |\n| März | 313.3 | 145.0 | 41.5 | 126.8 | 257.0 | 493.7 | 635.3 | 244.2 | <sub>Shelly × Ø-Korrektur Q2/Q3 (prov.)</sub> |\n| April | 395.9 | 176.3 | 62.0 | 157.6 | 169.2 | 195.8 | 255.1 | 270.8 | <sub>Q2: auf Ecolabor-Summe skaliert</sub> |\n| Mai | 460.2 | 155.0 | 97.6 | 207.6 | 146.8 | 206.1 | 198.0 | 354.0 | <sub>Q2: auf Ecolabor-Summe skaliert</sub> |\n| Juni | 471.9 | 180.1 | 87.3 | 204.5 | 110.0 | 118.4 | 79.5 | 358.0 | <sub>Q2: auf Ecolabor-Summe skaliert</sub> |\n| Juli | 518.1 | 248.6 | 94.0 | 175.5 | 63.6 | 58.2 | 60.8 | 240.2 | <sub>Q3: auf Ecolabor-Summe skaliert</sub> |\n| Aug. | 425.5 | 174.5 | 88.6 | 162.4 | 97.8 | 121.0 | 73.3 | 311.5 | <sub>Q3: auf Ecolabor-Summe skaliert</sub> |\n| Sept. | 386.7 | 177.3 | 72.4 | 137.0 | 104.4 | 117.0 | 84.9 | 276.7 | <sub>Q3: auf Ecolabor-Summe skaliert</sub> |\n| Okt. | 191.0 | 85.2 | 23.1 | 82.7 | 168.7 | 243.0 | 251.7 | 244.4 | <sub>Shelly × Ø-Korrektur Q2/Q3 (prov.)</sub> |\n| Nov. | 72.3 | 14.3 | 15.0 | 43.0 | 356.6 | 562.6 | 708.1 | 253.9 | <sub>Shelly × Ø-Korrektur Q2/Q3 (prov.), bis 29.11.</sub> |\n| Dez. | – | – | – | – | – | – | – | – | <sub>offen</sub> |\n\n<sub>kWh · Netzwerte: Shelly Pro 3EM zählt pro Phase zu hoch → auf Ecolabor-Summen (Q2/Q3) skaliert, übrige Monate provisorisch (Faktor 0.825). Primeo-Werte folgen.</sub>",
+                  "type": "markdown"
+                },
+                {
+                  "config": {
+                    "displayModeBar": false
+                  },
+                  "entities": [
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#ff9800"
+                      },
+                      "name": "Produktion",
+                      "type": "bar",
+                      "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                      "y": "$ex [87.8, 155.2, 313.3, 395.9, 460.2, 471.9, 518.1, 425.5, 386.7, 191.0, 72.3, null]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#4caf50"
+                      },
+                      "name": "Eigenverbrauch",
+                      "type": "bar",
+                      "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                      "y": "$ex [43.8, 70.3, 126.8, 157.6, 207.6, 204.5, 175.5, 162.4, 137.0, 82.7, 43.0, null]"
+                    },
+                    {
+                      "entity": "",
+                      "marker": {
+                        "color": "#7b1fa2"
+                      },
+                      "name": "Einspeisung",
+                      "type": "bar",
+                      "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                      "y": "$ex [44.0, 84.9, 186.5, 238.3, 252.6, 267.4, 342.6, 263.1, 249.7, 108.3, 29.3, null]"
+                    },
+                    {
+                      "entity": "",
+                      "line": {
+                        "color": "#ef5350",
+                        "shape": "linear",
+                        "width": 1.5
+                      },
+                      "mode": "lines+markers",
+                      "name": "Netzbezug",
+                      "type": "scatter",
+                      "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                      "y": "$ex [null, 881.4, 750.7, 365.0, 352.9, 228.4, 121.8, 218.8, 221.4, 411.7, 919.2, null]"
+                    }
+                  ],
+                  "hours_to_show": 1,
+                  "layout": {
+                    "annotations": [
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 20
+                        },
+                        "showarrow": false,
+                        "text": "PVA 4 kWp: Monate 2026",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.13,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      },
+                      {
+                        "font": {
+                          "color": "#9e9e9e",
+                          "size": 11
+                        },
+                        "showarrow": false,
+                        "text": "kWh · Linie = Netzbezug Haus + WP (korrigiert)",
+                        "x": 0,
+                        "xanchor": "left",
+                        "xref": "paper",
+                        "y": 1.04,
+                        "yanchor": "bottom",
+                        "yref": "paper"
+                      }
+                    ],
+                    "barmode": "group",
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "height": 420,
+                    "legend": {
+                      "orientation": "h",
+                      "x": 0,
+                      "xanchor": "left",
+                      "y": -0.3,
+                      "yanchor": "top",
+                      "font": {
+                        "size": 10
+                      }
+                    },
+                    "margin": {
+                      "b": 115,
+                      "l": 60,
+                      "r": 55,
+                      "t": 75
+                    },
+                    "paper_bgcolor": "rgba(0,0,0,0)",
+                    "plot_bgcolor": "rgba(0,0,0,0)",
+                    "showlegend": true,
+                    "xaxis": {
+                      "color": "#9e9e9e",
+                      "showgrid": false,
+                      "type": "category",
+                      "range": [
+                        -0.5,
+                        11.5
+                      ],
+                      "fixedrange": true,
+                      "tickangle": -45,
+                      "automargin": true
+                    },
+                    "yaxis": {
+                      "color": "#9e9e9e",
+                      "gridcolor": "#2a2a2a",
+                      "rangemode": "tozero",
+                      "showgrid": true,
+                      "ticksuffix": " kWh",
+                      "fixedrange": true
+                    }
+                  },
+                  "refresh_interval": 86400,
+                  "type": "custom:plotly-graph"
+                },
+                {
+                  "content": "### 🤝 LEG Lupsingen (Ecolabor, ab 01.04.2026)\n| Position | Q2 | Q3 | Total |\n|---|---:|---:|---:|\n| Bezug aus LEG HT [kWh] | 232.3 | 121.9 | 354.2 |\n| Bezug aus LEG NT [kWh] | 81.8 | 54.3 | 136.1 |\n| Bezug aus Netz Primeo [kWh] | 629.4 | 383.1 | 1'012.5 |\n| Verkauf an LEG HT [kWh] | 57.4 | 71.1 | 128.6 |\n| Verkauf an LEG NT [kWh] | 26.3 | 33.3 | 59.6 |\n| Einspeisung ins Netz Primeo [kWh] | 674.7 | 751.0 | 1'425.7 |\n| Kosten Stromkauf LEG [CHF] (12.40 / 11.00 Rp.) | 37.80 | 21.09 |  |\n| Erlös Verkauf LEG [CHF] (12.40 / 11.00 Rp.) | 10.01 | 12.49 |  |\n| Abrechnungsgebühr [CHF] (1 Rp./kWh + MWST) | 0.84 | 1.04 |  |\n| Einsparung Stromkauf [CHF] (inkl. 20 % Netznutzungs-Rabatt via Primeo) | 14.42 | 8.01 | 22.43 |\n| Mehrerlös Stromverkauf [CHF] | 3.73 | 2.00 | 5.73 |\n| LEG-Vorteil netto [CHF] = Einsparung + Mehrerlös − Gebühr | 17.31 | 8.97 | 26.28 |\n| Anteil Gemeinschaftsstrom am Bezug | 33.3 % | 31.5 % |  |\n| Rückliefervergütung Netzbetreiber [Rp./kWh] | 6.50 | 9.04 |  |\n\n<sub>Grosser Hebel bleibt der Eigenverbrauch: ≈ 30 Rp./kWh gespart statt 6.5–9 Rp. Vergütung.</sub>",
+                  "type": "markdown"
+                }
+              ],
+              "type": "vertical-stack"
             }
           ]
+        },
+        {
+          "cards": [
+            {
+              "content": "## ☀️ PVA 10.5 kWp Hausdach (KEV)\n<sub>Wechselrichter-Kennzahlen aus Excel Blatt `PVA10kW` (2013–2025, übernommen aus «_WP_PVA_ Verbrauch 2026») · Primeo-Rücklieferung aus `PV_Uebersicht` · Stand 29.11.2026</sub>\n\n| | Wert |\n|---|---:|\n| Ertrag 2025 | **9'656 kWh** (-8.1 % zum Mittel) |\n| 2026 bis Okt. | **9'988 kWh** (+1.2 % zum Ø Jan.–Okt. 9'874 kWh) |\n| Mittel 2013–2025 | 10'506 kWh/Jahr (1'001 kWh/kWp) |\n| Bestes Jahr | 2020: 11'488 kWh |\n| Schwächstes Jahr | 2024: 9'080 kWh |\n| Primeo-Rücklieferung 2025 | 9'274 kWh → 2'652 CHF (0.286 CHF/kWh) |\n| Total seit 2013 | 146'561 kWh |\n\n<sub>Die KEV-Anlage speist voll ein und ist nicht in HA gemessen. Eingabe: Sascha trägt Monatswerte im Excel-Blatt `PVA10kW` (gelbe Zellen) ein; das Dashboard wird beim Monatsabschluss nachgeführt.</sub>",
+              "type": "markdown"
+            },
+            {
+              "config": {
+                "displayModeBar": false
+              },
+              "entities": [
+                {
+                  "entity": "",
+                  "hovertemplate": "%{x}: %{y:,.0f} kWh (%{hovertext})<extra></extra>",
+                  "hovertext": "$ex [\"unvollständig\", \"+4.4 %\", \"+3.7 %\", \"-2.9 %\", \"+2.4 %\", \"+2.6 %\", \"+6.3 %\", \"+9.3 %\", \"-1.6 %\", \"+8.8 %\", \"-5.1 %\", \"-13.6 %\", \"-8.1 %\", \"unvollständig\"]",
+                  "marker": {
+                    "color": [
+                      "#757575",
+                      "#4caf50",
+                      "#4caf50",
+                      "#ef5350",
+                      "#4caf50",
+                      "#4caf50",
+                      "#4caf50",
+                      "#4caf50",
+                      "#ef5350",
+                      "#4caf50",
+                      "#ef5350",
+                      "#ef5350",
+                      "#ef5350",
+                      "#757575"
+                    ]
+                  },
+                  "name": "Jahresertrag",
+                  "type": "bar",
+                  "x": "$ex [\"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                  "y": "$ex [9829, 10971, 10891, 10204, 10759, 10780, 11169, 11488, 10341, 11432, 9972, 9080, 9656, 9988]"
+                },
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#ff9800",
+                    "dash": "dash",
+                    "shape": "linear",
+                    "width": 1.5
+                  },
+                  "mode": "lines",
+                  "name": "Mittelwert 2013–2025",
+                  "type": "scatter",
+                  "x": "$ex [\"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                  "y": "$ex [10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506, 10506]"
+                }
+              ],
+              "hours_to_show": 1,
+              "layout": {
+                "annotations": [
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 20
+                    },
+                    "showarrow": false,
+                    "text": "PVA 10.5 kWp (KEV): Jahresertrag",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.13,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  },
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "showarrow": false,
+                    "text": "kWh Wechselrichter · grün/rot = über/unter Mittel 10'506 kWh · grau = laufendes Jahr",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.04,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  }
+                ],
+                "font": {
+                  "color": "#9e9e9e",
+                  "size": 11
+                },
+                "height": 420,
+                "legend": {
+                  "font": {
+                    "size": 10
+                  },
+                  "orientation": "h",
+                  "x": 0,
+                  "xanchor": "left",
+                  "y": -0.3,
+                  "yanchor": "top"
+                },
+                "margin": {
+                  "b": 115,
+                  "l": 60,
+                  "r": 55,
+                  "t": 75
+                },
+                "paper_bgcolor": "rgba(0,0,0,0)",
+                "plot_bgcolor": "rgba(0,0,0,0)",
+                "showlegend": true,
+                "xaxis": {
+                  "automargin": true,
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "range": [
+                    -0.5,
+                    13.5
+                  ],
+                  "showgrid": false,
+                  "tickangle": -45,
+                  "type": "category"
+                },
+                "yaxis": {
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "gridcolor": "#2a2a2a",
+                  "range": [
+                    0,
+                    13000
+                  ],
+                  "rangemode": "tozero",
+                  "showgrid": true,
+                  "tickformat": "~s",
+                  "ticksuffix": " kWh"
+                }
+              },
+              "refresh_interval": 86400,
+              "type": "custom:plotly-graph"
+            },
+            {
+              "config": {
+                "displayModeBar": false
+              },
+              "entities": [
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#ff9800",
+                    "dash": "dash",
+                    "shape": "spline",
+                    "width": 3
+                  },
+                  "mode": "lines",
+                  "name": "Ø 2013–2025",
+                  "type": "scatter",
+                  "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                  "y": "$ex [288.3, 473.9, 895.6, 1154.0, 1298.6, 1424.1, 1438.5, 1287.7, 971.6, 641.4, 365.9, 288.1]"
+                },
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#64b5f6",
+                    "shape": "spline",
+                    "width": 1.5
+                  },
+                  "mode": "lines+markers",
+                  "name": "2023",
+                  "type": "scatter",
+                  "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                  "y": "$ex [208.7, 565.4, 768.5, 928, 1242.8, 1563.4, 1343, 1084.7, 1070.6, 678.1, 271.2, 247.9]"
+                },
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#9575cd",
+                    "shape": "spline",
+                    "width": 1.5
+                  },
+                  "mode": "lines+markers",
+                  "name": "2024",
+                  "type": "scatter",
+                  "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                  "y": "$ex [238.2, 477.4, 715.1, 938.5, 1087.1, 1125.5, 1285.5, 1321.9, 772, 492.1, 342.1, 284.3]"
+                },
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#4caf50",
+                    "shape": "spline",
+                    "width": 1.5
+                  },
+                  "mode": "lines+markers",
+                  "name": "2025",
+                  "type": "scatter",
+                  "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                  "y": "$ex [376.4, 363.6, 842.8, 1080.9, 1201.5, 1311.2, 1229.6, 1266.6, 723.1, 565.1, 392.7, 302.4]"
+                },
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#e0e0e0",
+                    "shape": "spline",
+                    "width": 1.5
+                  },
+                  "mode": "lines+markers",
+                  "name": "2026",
+                  "type": "scatter",
+                  "x": "$ex [\"Jan.\", \"Feb.\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"Aug.\", \"Sept.\", \"Okt.\", \"Nov.\", \"Dez.\"]",
+                  "y": "$ex [291, 456.9, 879.4, 1161.1, 1348.6, 1401.7, 1526, 1232.5, 1082, 608.7, null, null]"
+                }
+              ],
+              "hours_to_show": 1,
+              "layout": {
+                "annotations": [
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 20
+                    },
+                    "showarrow": false,
+                    "text": "PVA 10.5 kWp: Monatsertrag",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.13,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  },
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "showarrow": false,
+                    "text": "kWh · Vergleich mit dem langjährigen Mittel",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.04,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  }
+                ],
+                "font": {
+                  "color": "#9e9e9e",
+                  "size": 11
+                },
+                "height": 420,
+                "legend": {
+                  "font": {
+                    "size": 10
+                  },
+                  "orientation": "h",
+                  "x": 0,
+                  "xanchor": "left",
+                  "y": -0.3,
+                  "yanchor": "top"
+                },
+                "margin": {
+                  "b": 115,
+                  "l": 60,
+                  "r": 55,
+                  "t": 75
+                },
+                "paper_bgcolor": "rgba(0,0,0,0)",
+                "plot_bgcolor": "rgba(0,0,0,0)",
+                "showlegend": true,
+                "xaxis": {
+                  "automargin": true,
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "range": [
+                    -0.5,
+                    11.5
+                  ],
+                  "showgrid": false,
+                  "tickangle": -45,
+                  "type": "category"
+                },
+                "yaxis": {
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "gridcolor": "#2a2a2a",
+                  "rangemode": "tozero",
+                  "showgrid": true,
+                  "ticksuffix": " kWh"
+                }
+              },
+              "refresh_interval": 86400,
+              "type": "custom:plotly-graph"
+            },
+            {
+              "config": {
+                "displayModeBar": false
+              },
+              "entities": [
+                {
+                  "entity": "",
+                  "line": {
+                    "color": "#ff9800",
+                    "shape": "linear",
+                    "width": 2
+                  },
+                  "mode": "lines+markers",
+                  "name": "Ø max. Leistung",
+                  "type": "scatter",
+                  "x": "$ex [\"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                  "y": "$ex [10.05, 9.5, 9.5, 9.5, 9.56, 9.48, 9.94, 9.87, 9.92, 9.81, 9.47, 9.32, 9.2, 9.79]"
+                },
+                {
+                  "entity": "",
+                  "marker": {
+                    "color": "rgba(255,235,59,0.25)"
+                  },
+                  "name": "Sonnenstunden",
+                  "type": "bar",
+                  "x": "$ex [\"2013\", \"2014\", \"2015\", \"2016\", \"2017\", \"2018\", \"2019\", \"2020\", \"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"]",
+                  "y": "$ex [4046, 4379, 4376, 4375, 4302, 4352, 4360, 4400, 4284, 4330, 4319, 4299, 4345, 3827]",
+                  "yaxis": "y2"
+                }
+              ],
+              "hours_to_show": 1,
+              "layout": {
+                "annotations": [
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 20
+                    },
+                    "showarrow": false,
+                    "text": "PVA 10.5 kWp: Leistung und Sonnenstunden",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.13,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  },
+                  {
+                    "font": {
+                      "color": "#9e9e9e",
+                      "size": 11
+                    },
+                    "showarrow": false,
+                    "text": "Ø der monatlichen Maximalleistung [kW] · Balken = Sonnenstunden pro Jahr (rechts)",
+                    "x": 0,
+                    "xanchor": "left",
+                    "xref": "paper",
+                    "y": 1.04,
+                    "yanchor": "bottom",
+                    "yref": "paper"
+                  }
+                ],
+                "font": {
+                  "color": "#9e9e9e",
+                  "size": 11
+                },
+                "height": 420,
+                "legend": {
+                  "font": {
+                    "size": 10
+                  },
+                  "orientation": "h",
+                  "x": 0,
+                  "xanchor": "left",
+                  "y": -0.3,
+                  "yanchor": "top"
+                },
+                "margin": {
+                  "b": 115,
+                  "l": 60,
+                  "r": 55,
+                  "t": 75
+                },
+                "paper_bgcolor": "rgba(0,0,0,0)",
+                "plot_bgcolor": "rgba(0,0,0,0)",
+                "showlegend": true,
+                "xaxis": {
+                  "automargin": true,
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "range": [
+                    -0.5,
+                    13.5
+                  ],
+                  "showgrid": false,
+                  "tickangle": -45,
+                  "type": "category"
+                },
+                "yaxis": {
+                  "color": "#9e9e9e",
+                  "fixedrange": true,
+                  "gridcolor": "#2a2a2a",
+                  "range": [
+                    8,
+                    10.5
+                  ],
+                  "showgrid": true,
+                  "ticksuffix": " kW"
+                },
+                "yaxis2": {
+                  "automargin": true,
+                  "color": "#9e9e9e",
+                  "dtick": 1000,
+                  "overlaying": "y",
+                  "range": [
+                    0,
+                    5000
+                  ],
+                  "showgrid": false,
+                  "side": "right",
+                  "ticksuffix": " h"
+                }
+              },
+              "refresh_interval": 86400,
+              "type": "custom:plotly-graph"
+            },
+            {
+              "content": "### 📋 Monatsertrag [kWh]\n| Jahr | Jan | Feb | Mär | Apr | Mai | Jun | Jul | Aug | Sep | Okt | Nov | Dez | **Jahr** | Abw. | Ø Pmax | Sonnen-h |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| 2013 | – | 205 | 665 | 972 | 1'128 | 1'412 | 1'618 | 1'458 | 1'000 | 641 | 304 | 425 | **9'829** | – | 10.1 | 4'046 |\n| 2014 | 357 | 567 | 1'121 | 1'176 | 1'412 | 1'644 | 1'257 | 1'190 | 1'022 | 649 | 395 | 182 | **10'971** | 4.4 % | 9.5 | 4'379 |\n| 2015 | 252 | 411 | 934 | 1'338 | 1'319 | 1'437 | 1'601 | 1'304 | 770 | 626 | 467 | 434 | **10'891** | 3.7 % | 9.5 | 4'376 |\n| 2016 | 248 | 391 | 797 | 946 | 1'303 | 1'220 | 1'410 | 1'414 | 1'072 | 601 | 361 | 443 | **10'204** | -2.9 % | 9.5 | 4'375 |\n| 2017 | 90 | 520 | 1'016 | 1'263 | 1'427 | 1'585 | 1'380 | 1'283 | 903 | 777 | 319 | 195 | **10'759** | 2.4 % | 9.6 | 4'302 |\n| 2018 | 310 | 395 | 642 | 1'381 | 1'266 | 1'507 | 1'552 | 1'360 | 1'125 | 631 | 355 | 256 | **10'780** | 2.6 % | 9.5 | 4'352 |\n| 2019 | 291 | 659 | 992 | 1'010 | 1'321 | 1'522 | 1'570 | 1'376 | 1'113 | 640 | 356 | 320 | **11'169** | 6.3 % | 9.9 | 4'360 |\n| 2020 | 486 | 569 | 1'023 | 1'492 | 1'457 | 1'327 | 1'583 | 1'208 | 1'068 | 552 | 495 | 226 | **11'488** | 9.3 % | 9.9 | 4'400 |\n| 2021 | 173 | 441 | 988 | 1'289 | 1'230 | 1'428 | 1'205 | 1'117 | 1'070 | 802 | 324 | 274 | **10'341** | -1.6 % | 9.9 | 4'284 |\n| 2022 | 430 | 596 | 1'138 | 1'188 | 1'487 | 1'430 | 1'666 | 1'358 | 923 | 683 | 376 | 156 | **11'432** | 8.8 % | 9.8 | 4'330 |\n| 2023 | 209 | 565 | 768 | 928 | 1'243 | 1'563 | 1'343 | 1'085 | 1'071 | 678 | 271 | 248 | **9'972** | -5.1 % | 9.5 | 4'319 |\n| 2024 | 238 | 477 | 715 | 938 | 1'087 | 1'126 | 1'286 | 1'322 | 772 | 492 | 342 | 284 | **9'080** | -13.6 % | 9.3 | 4'299 |\n| 2025 | 376 | 364 | 843 | 1'081 | 1'202 | 1'311 | 1'230 | 1'267 | 723 | 565 | 393 | 302 | **9'656** | -8.1 % | 9.2 | 4'345 |\n| 2026 | 291 | 457 | 879 | 1'161 | 1'349 | 1'402 | 1'526 | 1'232 | 1'082 | 609 | – | – | **9'988** | – | 9.8 | 3'827 |\n| **Ø** | 288 | 474 | 896 | 1'154 | 1'299 | 1'424 | 1'438 | 1'288 | 972 | 641 | 366 | 288 | **10'506** | | | |",
+              "type": "markdown"
+            },
+            {
+              "content": "### 🔁 Wechselrichter ↔ Primeo\n| Jahr | Ertrag WR [kWh] | Rücklieferung Primeo [kWh] | Differenz | Vergütung [CHF] |\n|---|---:|---:|---:|---:|\n| 2021 | 10'341 | 9'936 | -3.9 % | 2'842 |\n| 2022 | 11'432 | 11'035 | -3.5 % | 3'156 |\n| 2023 | 9'972 | 9'582 | -3.9 % | 2'741 |\n| 2024 | 9'080 | 8'690 | -4.3 % | 2'485 |\n| 2025 | 9'656 | 9'274 | -4.0 % | 2'652 |\n| 2026 | 9'988 | – | – | – |\n\n<sub>Primeo misst ca. 4 % weniger als der Wechselrichter (Eigenbedarf/Leitungsverluste, Messgenauigkeit).</sub>",
+              "type": "markdown"
+            }
+          ],
+          "icon": "mdi:solar-panel-large",
+          "path": "kev",
+          "title": "PV 10 kWp KEV"
         },
         {
           "title": "WP",
