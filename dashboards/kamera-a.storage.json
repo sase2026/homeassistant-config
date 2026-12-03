@@ -1,0 +1,218 @@
+{
+ "views": [
+  {
+   "icon": "mdi:home-floor-negative-1",
+   "max_columns": 2,
+   "path": "ug",
+   "sections": [
+    {
+     "cards": [
+      {
+       "heading": "Garage",
+       "icon": "mdi:garage-variant",
+       "type": "heading"
+      },
+      {
+       "camera_view": "live",
+       "entity": "camera.garage",
+       "grid_options": {
+        "columns": "full"
+       },
+       "name": "Garage",
+       "show_state": false,
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "picture-entity"
+      },
+      {
+       "entity": "binary_sensor.homematic_ip_garagentor_auto_tur",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Garagentor Auto",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.homematic_ip_garagentor_werkraum_tur",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Garagentor Werkraum",
+       "type": "tile"
+      },
+      {
+       "entity": "automation.garage_kamerabild_bei_toroffnung_test",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "📷 Bild-Push bei Toröffnung (Test)",
+       "type": "tile"
+      },
+      {
+       "type": "tile",
+       "entity": "camera.garage",
+       "name": "🗂️ Fotos Toröffnungen (30 Tage)",
+       "icon": "mdi:folder-image",
+       "hide_state": true,
+       "vertical": false,
+       "grid_options": {
+        "columns": 6
+       },
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fkamera%2Fgarage%2Ftore"
+       },
+       "icon_tap_action": {
+        "action": "navigate",
+        "navigation_path": "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fkamera%2Fgarage%2Ftore"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "camera.garage",
+       "name": "🚨 Fotos Alarm (1 Jahr)",
+       "icon": "mdi:folder-alert",
+       "hide_state": true,
+       "vertical": false,
+       "grid_options": {
+        "columns": 6
+       },
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fkamera%2Fgarage%2Falarm"
+       },
+       "icon_tap_action": {
+        "action": "navigate",
+        "navigation_path": "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fkamera%2Fgarage%2Falarm"
+       }
+      },
+      {
+       "content": "<sub>Sonoff GK-200MP2-B, 1920×1080, RTSP über go2rtc. Antippen öffnet die Vollansicht. Empfänger des Bild-Push: Alarme & Warnungen › Verwaltung › Push-Zuweisung.</sub>",
+       "text_only": true,
+       "type": "markdown"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    }
+   ],
+   "title": "UG",
+   "type": "sections",
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icon": "mdi:home-outline",
+   "max_columns": 2,
+   "path": "aussen",
+   "sections": [
+    {
+     "cards": [
+      {
+       "heading": "Aussenkameras",
+       "icon": "mdi:cctv",
+       "type": "heading"
+      },
+      {
+       "content": "Hier kommen die Aussenkameras hin, sobald sie eingebunden sind.",
+       "type": "markdown"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    }
+   ],
+   "title": "Aussen",
+   "type": "sections",
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

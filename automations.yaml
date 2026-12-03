@@ -769,7 +769,8 @@
   alias: Alarm – kritisch aufs Handy
   description: 'Sendet eine Push-Meldung (zeitkritisch), sobald ein kritischer Alarm
     aktiv wird, und eine Entwarnung, wenn er wieder weg ist. Alarme: binary_sensor.alarm_*
-    (Dashboard «Alarme & Warnungen»).'
+    (Dashboard «Alarme & Warnungen»). Rauchmelder Heizungsraum (Shelly Plus Smoke)
+    und Galerie (HmIP-SWSD): kritische Meldung mit Ton (auch bei «Nicht stören»).'
   triggers:
   - entity_id:
     - binary_sensor.alarm_wp_heizt_nicht
@@ -781,12 +782,21 @@
     id: ein
     to: 'on'
     trigger: state
+  - trigger: state
+    entity_id:
+    - binary_sensor.rauchmelder_heizungsraum_rauch
+    - binary_sensor.homematic_ip_rauchwarnmelder_rauch
+    from: 'off'
+    to: 'on'
+    id: rauch
   - entity_id:
     - binary_sensor.alarm_wp_heizt_nicht
     - binary_sensor.alarm_wohnraum_zu_kalt
     - binary_sensor.alarm_warmwasser_zu_kalt
     - binary_sensor.alarm_fuhler_ausgefallen
     - binary_sensor.alarm_heizstab_ohne_pv
+    - binary_sensor.rauchmelder_heizungsraum_rauch
+    - binary_sensor.homematic_ip_rauchwarnmelder_rauch
     from: 'on'
     id: aus
     to: 'off'
@@ -808,11 +818,33 @@
         ''sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur'',
         ''sensor.heizung_verbrauch_w''] %}Betroffen: {% for x in f if states[x] is
         none or not has_value(x) or (now() - states[x].last_reported).total_seconds()
-        > 1800 %}{{ state_attr(x, ''friendly_name'') or x }}{{ '', '' if not loop.last
-        }}{% endfor %}. FBH-Smart-Steuerung prüfen.{% elif e == ''binary_sensor.alarm_heizstab_ohne_pv''
-        %}Heizstab EIN bei {{ states(''sensor.energy_manager_netz_aktuell_w'') | int(0)
-        }} W Netzbezug seit 10 min.{% else %}{{ e }}{% endif %}'
+        > (10800 if ''homematic_ip'' in x else 1800) %}{{ state_attr(x, ''friendly_name'')
+        or x }}{{ '', '' if not loop.last }}{% endfor %}. FBH-Smart-Steuerung prüfen.{%
+        elif e == ''binary_sensor.alarm_heizstab_ohne_pv'' %}Heizstab EIN bei {{ states(''sensor.energy_manager_netz_aktuell_w'')
+        | int(0) }} W Netzbezug seit 10 min.{% elif e == ''binary_sensor.rauchmelder_heizungsraum_rauch''
+        %}RAUCH im Heizungsraum (UG)! Sofort prüfen, Personen in Sicherheit bringen,
+        bei Brand 118 anrufen.{% elif e == ''binary_sensor.homematic_ip_rauchwarnmelder_rauch''
+        %}RAUCH auf der Galerie (OG)! Sofort prüfen, Personen in Sicherheit bringen,
+        bei Brand 118 anrufen.{% else %}{{ e }}{% endif %}'
   - choose:
+    - conditions:
+      - condition: trigger
+        id: rauch
+      sequence:
+      - action: script.push_matrix
+        data:
+          titel: "\U0001F525 RAUCH {{ 'Heizungsraum (UG)' if trigger.entity_id ==
+            'binary_sensor.rauchmelder_heizungsraum_rauch' else 'Galerie (OG)' }}"
+          text: '{{ details }}'
+          daten:
+            push:
+              sound:
+                critical: 1
+                name: default
+                volume: 1
+            tag: '{{ trigger.entity_id }}'
+            url: /alarme-a/alarme
+          meldung: alarm_kritisch
     - conditions:
       - condition: trigger
         id: ein
@@ -1219,7 +1251,11 @@
     scharf und öffnet sich eins davon länger als 2 s ohne Freigabe, kommt sofort eine
     Vorwarnung mit Taste «Ich bin''s»; ohne Freigabe/Ausschalten innert 2 min (Karenzzeit)
     folgt der Einbruchalarm als kritische Push-Meldung (3× im Minutentakt). Testmodus:
-    gleicher Ablauf inkl. Taste, aber am Schluss nur Test-Meldung statt Alarm.'
+    gleicher Ablauf inkl. Taste, aber am Schluss nur Test-Meldung statt Alarm. Vorwarnung
+    und Einbruchalarm (auch Test) enthalten das Bild der Kamera Garage (aufziehen
+    = Livebild); jedes Bild wird unter /media/kamera/garage/alarm/<Datum>/ gespeichert
+    (1 Jahr). Zusätzlich Video 120 s ab Öffnung ohne Freigabe nach alarm/ (auch im
+    Testmodus).'
   triggers:
   - note: 2 s Entprellung gegen Kontakt-Flattern
     options:
@@ -1268,6 +1304,22 @@
           titel: "\U0001F9EA Test OK: {{ name }}"
           meldung: alarm_einbruch
     - stop: Freigabe aktiv – berechtigte Öffnung
+  - action: camera.record
+    target:
+      entity_id: camera.garage
+    data:
+      filename: /media/kamera/garage/alarm/{{ now().strftime('%Y-%m-%d') }}/{{ now().strftime('%H-%M-%S')
+        }}_{{ 'test_' if test else '' }}einbruch_{{ name | lower | replace(' ', '_')
+        | replace('ü', 'ue') }}.mp4
+      duration: 120
+    continue_on_error: true
+    note: Video 120 s ab Öffnung ohne Freigabe (1 Jahr)
+  - action: script.kamera_garage_schnappschuss
+    data:
+      ordner: alarm
+      anlass: vorwarnung_{{ name }}
+    response_variable: bild
+    note: Bild auf SD speichern (1 Jahr)
   - action: script.push_matrix
     data:
       daten:
@@ -1277,6 +1329,9 @@
           title: Ich bin's – Freigabe
         interruption-level: time-sensitive
         tag: alarm_tore
+        image: /api/camera_proxy/camera.garage
+        entity_id: camera.garage
+        url: /kamera-a/ug
       text: Alarm ist scharf, {{ name }} wurde um {{ zeit }} Uhr ohne Freigabe geöffnet.
         Tippe «Ich bin's» oder schalte den Alarm in der HmIP-App aus, sonst wird in
         2 min Einbruchalarm ausgelöst.
@@ -1309,10 +1364,19 @@
       entity_id: input_boolean.alarm_tore_testmodus
       state: 'on'
     then:
+    - action: script.kamera_garage_schnappschuss
+      data:
+        ordner: alarm
+        anlass: test_einbruch_{{ name }}
+      response_variable: bild
+      note: Bild auf SD speichern (1 Jahr)
     - action: script.push_matrix
       data:
         daten:
           tag: alarm_tore
+          image: /api/camera_proxy/camera.garage
+          entity_id: camera.garage
+          url: /kamera-a/ug
         text: '{{ name }} um {{ zeit }} Uhr geöffnet, 2 min keine Freigabe. Im Scharfbetrieb
           käme jetzt der Einbruchalarm.'
         titel: "\U0001F9EA Test: hier wäre EINBRUCHALARM"
@@ -1327,6 +1391,12 @@
     repeat:
       count: 3
       sequence:
+      - action: script.kamera_garage_schnappschuss
+        data:
+          ordner: alarm
+          anlass: einbruch_{{ name }}_{{ repeat.index }}
+        response_variable: bild
+        note: Bild auf SD speichern (1 Jahr)
       - action: script.push_matrix
         data:
           daten:
@@ -1336,6 +1406,9 @@
                 name: default
                 volume: 1
             tag: alarm_tore
+            image: /api/camera_proxy/camera.garage
+            entity_id: camera.garage
+            url: /kamera-a/ug
           text: '{{ name }} wurde um {{ zeit }} Uhr bei scharfem Alarm geöffnet –
             keine Freigabe innert 2 min! ({{ repeat.index }}/3)'
           titel: "\U0001F6A8 EINBRUCHALARM – {{ name }}"
@@ -1488,8 +1561,9 @@
   mode: restart
 - id: '1795292506820'
   alias: Sofalampe – Shelly-Button
-  description: Shelly Button1 steuert den Sofalampe-Dimmer direkt (Ersatz für den
-    nicht erreichbaren Shelly i3). Einfach = ein, Doppel = aus, Lang = umschalten.
+  description: 'Sofalampe-Dimmer: Shelly Button1 (Einfach = ein, Doppel = aus, Lang
+    = umschalten) und Wandschalter über Shelly i3 Kanal 0 (jede Schalterbewegung =
+    umschalten).'
   triggers:
   - event_data:
       channel: 1
@@ -1512,6 +1586,16 @@
     event_type: shelly.click
     id: long
     trigger: event
+  - trigger: state
+    entity_id: binary_sensor.shellyix3_e8db84d2ca1d_eingang
+    from: 'off'
+    to: 'on'
+    id: wandschalter
+  - trigger: state
+    entity_id: binary_sensor.shellyix3_e8db84d2ca1d_eingang
+    from: 'on'
+    to: 'off'
+    id: wandschalter
   conditions: []
   actions:
   - choose:
@@ -1532,6 +1616,13 @@
     - conditions:
       - condition: trigger
         id: long
+      sequence:
+      - action: light.toggle
+        target:
+          entity_id: light.shellydimmer2_e8db84d2e240
+    - conditions:
+      - condition: trigger
+        id: wandschalter
       sequence:
       - action: light.toggle
         target:
@@ -1942,3 +2033,68 @@
   - delay: 00:10:00
   max_exceeded: silent
   mode: single
+- id: '1796029387777'
+  alias: Garage – Kamerabild bei Toröffnung (Test)
+  description: 'TEST: Beim Öffnen eines Garagentors nimmt HA ein Video von 20 s auf
+    (/media/kamera/garage/tore/<Datum>/, 30 Tage), wartet 10 s und schickt dann eine
+    Push-Meldung mit dem aktuellen Bild der Kamera Garage an die Handys gemäss Push-Zuweisung
+    (Meldung tore_bild). Das Standbild wird ebenfalls gespeichert. Beim Aufziehen
+    der Meldung zeigt iOS das Livebild. Meldet nur, schaltet nichts. Bei scharfem
+    HmIP-Alarm ohne Freigabe kein 20-s-Video: dann nimmt «Alarm Tore/Haustür – Überwachung»
+    120 s nach alarm/ auf.'
+  triggers:
+  - target:
+      entity_id:
+      - binary_sensor.homematic_ip_garagentor_auto_tur
+      - binary_sensor.homematic_ip_garagentor_werkraum_tur
+    trigger: garage_door.opened
+  conditions: []
+  actions:
+  - variables:
+      name: '{{ {''binary_sensor.homematic_ip_garagentor_auto_tur'': ''Garagentor
+        Auto'', ''binary_sensor.homematic_ip_garagentor_werkraum_tur'': ''Garagentor
+        Werkraum''}.get(trigger.entity_id, ''Garagentor'') }}'
+      zeit: '{{ now().strftime(''%H:%M'') }}'
+  - if:
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: alarm_control_panel.homematic_ip_hmip_alarm_control_panel
+        state: disarmed
+      - condition: state
+        entity_id: timer.alarm_tore_freigabe
+        state: active
+    then:
+    - action: camera.record
+      target:
+        entity_id: camera.garage
+      data:
+        filename: /media/kamera/garage/tore/{{ now().strftime('%Y-%m-%d') }}/{{ now().strftime('%H-%M-%S')
+          }}_{{ name | lower | replace(' ', '_') }}.mp4
+        duration: 20
+      continue_on_error: true
+    note: Video 20 s. Bei scharfem Alarm ohne Freigabe nimmt die Alarm-Automation
+      120 s auf (nur eine Aufnahme gleichzeitig möglich).
+  - delay:
+      seconds: 10
+    note: Standbild 10 s nach dem Öffnen
+  - action: script.kamera_garage_schnappschuss
+    data:
+      ordner: tore
+      anlass: '{{ name }}'
+    response_variable: bild
+    note: Bild auf SD speichern (30 Tage)
+  - action: script.push_matrix
+    data:
+      daten:
+        entity_id: camera.garage
+        group: kamera_garage
+        image: /api/camera_proxy/camera.garage
+        tag: garage_bild
+        url: /kamera-a/ug
+      meldung: tore_bild
+      text: '{{ name }} wurde um {{ zeit }} Uhr geöffnet. Bild der Kamera Garage –
+        aufziehen für Livebild.'
+      titel: "\U0001F4F7 {{ name }} geöffnet"
+  max: 4
+  mode: parallel

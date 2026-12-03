@@ -54,8 +54,8 @@ push_matrix:
         object: {}
     meldung:
       description: z. B. alarm_freigabe, alarm_einbruch, alarm_wiederscharf, tore_auf_zu,
-        tor_offen, bewegung_nachts, tuere_kaelte, alarm_kritisch, boiler_start, boiler_stopp,
-        tagesabschluss, boiler_monat, abfall
+        tore_bild, tor_offen, bewegung_nachts, tuere_kaelte, alarm_kritisch, boiler_start,
+        boiler_stopp, tagesabschluss, boiler_monat, abfall
       name: Meldung (Schlüssel)
       required: true
       selector:
@@ -112,3 +112,43 @@ push_matrix:
           data: '{{ zusatz }}'
           message: '{{ text }}'
           title: '{{ titel }}'
+kamera_garage_schnappschuss:
+  alias: Kamera Garage – Schnappschuss speichern
+  description: 'Speichert ein Bild der Kamera Garage auf der SD-Karte unter /media/kamera/garage/<ordner>/<JJJJ-MM-TT>/<HH-MM-SS>_<anlass>.jpg
+    und gibt den Pfad für die Push-Meldung zurück (Antwort: image). Ordner «tore»
+    = 30 Tage, «alarm» = 1 Jahr Aufbewahrung (Löschen per shell_command, siehe Dokument
+    40).'
+  fields:
+    anlass:
+      description: Kurzer Text für den Dateinamen, z. B. garagentor_auto
+      name: Anlass
+      required: true
+      selector:
+        text: {}
+    ordner:
+      description: tore (30 Tage) oder alarm (1 Jahr)
+      name: Ordner
+      required: true
+      selector:
+        select:
+          options:
+          - tore
+          - alarm
+  icon: mdi:camera
+  max: 10
+  mode: parallel
+  sequence:
+  - variables:
+      datei: '{{ ordner }}/{{ now().strftime(''%Y-%m-%d'') }}/{{ now().strftime(''%H-%M-%S'')
+        }}_{{ anlass | slugify }}.jpg'
+  - action: camera.snapshot
+    continue_on_error: true
+    data:
+      filename: /media/kamera/garage/{{ datei }}
+    target:
+      entity_id: camera.garage
+  - variables:
+      ergebnis:
+        image: /media/local/kamera/garage/{{ datei }}
+  - response_variable: ergebnis
+    stop: Bild gespeichert

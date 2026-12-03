@@ -1,1877 +1,2042 @@
 {
-  "version": 1,
-  "minor_version": 1,
-  "key": "lovelace.fbh_a",
-  "data": {
-    "config": {
-      "title": "FBH Heizungsraum",
-      "icon": "mdi:thermometer-lines",
-      "views": [
-        {
-          "title": "FBH Übersicht",
-          "path": "fbh-uebersicht",
-          "icon": "mdi:thermometer-lines",
-          "cards": [
-            {
-              "type": "horizontal-stack",
-              "cards": [
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Speicher WW",
-                  "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_3') | float(0) | round(1) }} °C",
-                  "icon": "mdi:water-thermometer",
-                  "icon_color": "{% set t = states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_3') | float(0) %} {% if t >= 55 %}red{% elif t >= 45 %}orange{% else %}blue{% endif %}\n",
-                  "layout": "vertical",
-                  "card_mod": {
-                    "style": "ha-card { border-left: 3px solid #ef4444; }"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Speicher bei VL",
-                  "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur') | float(0) | round(1) }} °C",
-                  "icon": "mdi:thermometer-water",
-                  "icon_color": "{% set t = states('sensor.ww_mitte_rl_ist_ww_oben_temperatur') | float(0) %} {% if t >= 50 %}red{% elif t >= 40 %}orange{% else %}blue{% endif %}\n",
-                  "layout": "vertical"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Speicher bei RL",
-                  "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_2') | float(0) | round(1) }} °C",
-                  "icon": "mdi:thermometer-chevron-down",
-                  "icon_color": "blue",
-                  "layout": "vertical"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "VL HK-II",
-                  "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3') | float(0) | round(1) }} °C",
-                  "icon": "mdi:thermometer-chevron-up",
-                  "icon_color": "orange",
-                  "layout": "vertical"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "RL HK-II",
-                  "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2') | float(0) | round(1) }} °C",
-                  "icon": "mdi:thermometer-chevron-down",
-                  "icon_color": "cyan",
-                  "layout": "vertical"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "WaKü",
-                  "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) | round(1) }} °C",
-                  "icon": "mdi:water-pump",
-                  "icon_color": "blue",
-                  "layout": "vertical"
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 24,
-              "refresh_interval": 60,
-              "layout": {
-                "height": 470,
-                "margin": {
-                  "t": 95,
-                  "b": 120,
-                  "l": 45,
-                  "r": 50
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "range": [
-                    15,
-                    60
-                  ],
-                  "fixedrange": true,
-                  "dtick": 5
-                },
-                "yaxis2": {
-                  "overlaying": "y",
-                  "side": "right",
-                  "visible": true,
-                  "showgrid": false,
-                  "color": "#06b6d4",
-                  "tickformat": ".2s",
-                  "ticksuffix": "W",
-                  "range": [
-                    0,
-                    7000
-                  ],
-                  "fixedrange": true,
-                  "hoverformat": ".1f",
-                  "dtick": 1000
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "xanchor": "left",
-                  "y": -0.09,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Speicher & Heizkreis",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.13,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 20,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "$fn ({hass}) => 'Speicher WW ' + (Math.round((parseFloat(hass.states['sensor.ww_mitte_rl_ist_ww_oben_temperatur_3'].state)||0)*10)/10).toFixed(1) + ' °C'\n",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.05,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 14,
-                      "color": "#ef4444"
-                    }
-                  },
-                  {
-                    "text": "$fn ({hass}) => 'WP ' + Math.round(parseFloat(hass.states['sensor.energy_manager_wp_aktuell_w'].state)||0) + ' W'\n",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.0,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 11,
-                      "color": "#06b6d4"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "sensor.energy_manager_wp_aktuell_w",
-                  "name": "WP Leistung",
-                  "yaxis": "y2",
-                  "fill": "tozeroy",
-                  "fillcolor": "rgba(6,182,212,0.15)",
-                  "line": {
-                    "color": "rgba(6,182,212,0.5)",
-                    "width": 0.5,
-                    "shape": "hv"
-                  },
-                  "hovertemplate": "WP Leistung: %{y:.1f} W<extra></extra>"
-                },
-                {
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
-                  "name": "Speicher WW",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 2
-                  }
-                },
-                {
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur",
-                  "name": "Speicher bei VL",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f97316",
-                    "width": 2
-                  }
-                },
-                {
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_2",
-                  "name": "Speicher bei RL",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1.5
-                  }
-                },
-                {
-                  "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3",
-                  "name": "VL HK-II",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2",
-                  "name": "RL HK-II",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#06b6d4",
-                    "width": 1.2
-                  }
-                }
-              ]
-            },
-            {
-              "type": "vertical-stack",
-              "cards": [
-                {
-                  "type": "markdown",
-                  "content": "### Erdgeschoss"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Küche",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:stove",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Wohnen 1",
-                      "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur_2') | float(0) | round(1) }} °C",
-                      "icon": "mdi:sofa",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Wohnen 2",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur_2') | float(0) | round(1) }} °C",
-                      "icon": "mdi:sofa-outline",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Wohnen 3",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur_3') | float(0) | round(1) }} °C",
-                      "icon": "mdi:sofa-single",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Essen",
-                      "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:silverware-fork-knife",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Spielen",
-                      "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur_2') | float(0) | round(1) }} °C",
-                      "icon": "mdi:toy-brick",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Gäste WC",
-                      "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur_3') | float(0) | round(1) }} °C",
-                      "icon": "mdi:toilet",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Entrée",
-                      "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:door-open",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "vertical-stack",
-              "cards": [
-                {
-                  "type": "markdown",
-                  "content": "### Obergeschoss"
-                },
-                {
-                  "type": "grid",
-                  "columns": 3,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Galerie",
-                      "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur_3') | float(0) | round(1) }} °C",
-                      "icon": "mdi:stairs",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Eltern",
-                      "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:bed-king",
-                      "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Dusche",
-                      "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur_2') | float(0) | round(1) }} °C",
-                      "icon": "mdi:shower",
-                      "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Yanik",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:bed-single",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Bad",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur_2') | float(0) | round(1) }} °C",
-                      "icon": "mdi:bathtub-outline",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Mael",
-                      "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur_3') | float(0) | round(1) }} °C",
-                      "icon": "mdi:bed-single-outline",
-                      "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "vertical-stack",
-              "cards": [
-                {
-                  "type": "markdown",
-                  "content": "### Untergeschoss"
-                },
-                {
-                  "type": "grid",
-                  "columns": 2,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "Hobby",
-                      "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur_3') | float(0) | round(1) }} °C",
-                      "icon": "mdi:radiator",
-                      "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    },
-                    {
-                      "type": "custom:mushroom-template-card",
-                      "primary": "WaKü",
-                      "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) | round(1) }} °C",
-                      "icon": "mdi:washing-machine",
-                      "icon_color": "{% set t = states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
-                      "layout": "vertical"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 24,
-              "refresh_interval": 120,
-              "layout": {
-                "height": 560,
-                "margin": {
-                  "t": 80,
-                  "b": 175,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "range": [
-                    19,
-                    37
-                  ]
-                },
-                "yaxis2": {
-                  "overlaying": "y",
-                  "visible": false,
-                  "range": [
-                    0,
-                    1
-                  ],
-                  "fixedrange": true
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "xanchor": "left",
-                  "y": -0.07,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "FBH-Stränge Rücklauf (24 h)",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.1,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 20,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "$fn ({hass}) => 'RL HK-II ' + (Math.round((parseFloat(hass.states['sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'].state)||0)*10)/10).toFixed(1) + '° · VL ' + (Math.round((parseFloat(hass.states['sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3'].state)||0)*10)/10).toFixed(1) + '°'\n",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.02,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 12,
-                      "color": "#06b6d4"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "name": "FBH-Pumpe EIN",
-                  "yaxis": "y2",
-                  "showlegend": false,
-                  "fill": "tozeroy",
-                  "fillcolor": "rgba(34,197,94,0.07)",
-                  "line": {
-                    "color": "rgba(34,197,94,0.25)",
-                    "width": 0.5,
-                    "shape": "hv"
-                  },
-                  "filters": [
-                    {
-                      "map_y": "y === \"on\" ? 1 : 0"
-                    }
-                  ]
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur",
-                  "name": "Küche",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur_2",
-                  "name": "Wohnen 1",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f97316",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur_2",
-                  "name": "Wohnen 2",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur_3",
-                  "name": "Wohnen 3",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#eab308",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur",
-                  "name": "Essen",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#22c55e",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur_2",
-                  "name": "Spielen",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#06b6d4",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur_3",
-                  "name": "Gäste WC",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#8b5cf6",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur",
-                  "name": "Entrée",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ec4899",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur_3",
-                  "name": "Galerie",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#64748b",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur",
-                  "name": "Eltern",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#dc2626",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur_2",
-                  "name": "Dusche",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur_3",
-                  "name": "Hobby (Radiator)",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#16a34a",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur",
-                  "name": "Yanik",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#d97706",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur_2",
-                  "name": "Bad",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#a855f7",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur_3",
-                  "name": "Mael",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#db2777",
-                    "width": 1.2
-                  }
-                },
-                {
-                  "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2",
-                  "name": "RL HK-II gesamt",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ffffff",
-                    "width": 3
-                  }
-                },
-                {
-                  "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3",
-                  "name": "VL HK-II",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.5,
-                    "dash": "dash"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 1,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 680,
-                "margin": {
-                  "t": 80,
-                  "b": 70,
-                  "l": 115,
-                  "r": 20
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "type": "linear",
-                  "range": [
-                    -1,
-                    1
-                  ],
-                  "ticksuffix": " K",
-                  "dtick": 0.2,
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "zeroline": true,
-                  "zerolinecolor": "#888888",
-                  "color": "#9e9e9e"
-                },
-                "yaxis": {
-                  "type": "category",
-                  "autorange": "reversed",
-                  "color": "#cccccc"
-                },
-                "showlegend": true,
-                "barmode": "group",
-                "bargap": 0.25,
-                "bargroupgap": 0.05,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "y": -0.04,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 11
-                  }
-                },
-                "shapes": [
-                  {
-                    "type": "rect",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x0": -0.4,
-                    "x1": 0.4,
-                    "y0": 0,
-                    "y1": 1,
-                    "fillcolor": "rgba(34,197,94,0.07)",
-                    "line": {
-                      "width": 0
-                    }
-                  }
-                ],
-                "annotations": [
-                  {
-                    "text": "Strang-Abgleich Ø Abw.",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.1,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "$fn ({hass}) => { const s = hass.states['sensor.fbh_strang_abweichung']; const a = (s || {}).attributes || {}; const b = (hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}; return a.fenster ? ('Nacht ' + a.fenster + ' · ' + s.state + ' Werte' + (b.zeitraum ? ' · Vergleich Ø ' + b.zeitraum + ' (' + hass.states['sensor.fbh_strang_abweichung_7_naechte'].state + ' Nächte) · Klammer = Δ zum Ø' : '')) : 'keine Daten (FBH-Pumpe lief letzte Nacht nicht eingeschwungen)'; }\n",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.02,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 11,
-                      "color": "#22c55e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "",
-                  "name": "Letzte Nacht",
-                  "type": "bar",
-                  "orientation": "h",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); })\n",
-                  "text": "$ex (() => { const l = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); }), m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); }); return l.map((v, i) => v === null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2) + ' K' + (m[i] === null ? '' : ' (' + (v - m[i] >= 0 ? '+' : '−') + Math.abs(v - m[i]).toFixed(2) + ')')); })()\n",
-                  "customdata": "$ex (() => { const m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); }), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map((k, i) => [m[i], typeof a['hub_' + k] === 'number' ? a['hub_' + k] : null]); })()\n",
-                  "textposition": "outside",
-                  "cliponaxis": false,
-                  "marker": {
-                    "color": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); }).map((v, i) => i === 15 ? '#ffffff' : v === null ? '#555555' : v >= 0.4 ? '#f97316' : v <= -0.4 ? '#3b82f6' : '#22c55e')\n"
-                  },
-                  "hovertemplate": "%{y}: %{x:+.2f} K · Ø 7 Nächte %{customdata[0]:+.2f} K · Hub je Takt %{customdata[1]:.1f} K<extra>Letzte Nacht</extra>"
-                },
-                {
-                  "entity": "",
-                  "name": "Ø 7 Nächte davor",
-                  "type": "bar",
-                  "orientation": "h",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); })\n",
-                  "marker": {
-                    "color": "rgba(158,158,158,0.45)"
-                  },
-                  "hovertemplate": "%{y}: %{x:+.2f} K<extra>Ø 7 Nächte davor</extra>"
-                },
-                {
-                  "entity": "",
-                  "name": "Vornacht",
-                  "type": "scatter",
-                  "mode": "markers",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b['v_' + k] === 'number' ? b['v_' + k] : null); })\n",
-                  "marker": {
-                    "symbol": "diamond-open",
-                    "size": 9,
-                    "color": "#e5e7eb",
-                    "line": {
-                      "width": 1.5
-                    }
-                  },
-                  "hovertemplate": "%{y}: %{x:+.2f} K<extra>Vornacht</extra>"
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 1,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 680,
-                "margin": {
-                  "t": 80,
-                  "b": 70,
-                  "l": 115,
-                  "r": 20
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "type": "linear",
-                  "range": [
-                    -25,
-                    25
-                  ],
-                  "ticksuffix": " %",
-                  "dtick": 5,
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "zeroline": true,
-                  "zerolinecolor": "#888888",
-                  "color": "#9e9e9e"
-                },
-                "yaxis": {
-                  "type": "category",
-                  "autorange": "reversed",
-                  "color": "#cccccc"
-                },
-                "showlegend": true,
-                "barmode": "group",
-                "bargap": 0.25,
-                "bargroupgap": 0.05,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "y": -0.04,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 11
-                  }
-                },
-                "shapes": [
-                  {
-                    "type": "rect",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x0": -5,
-                    "x1": 5,
-                    "y0": 0,
-                    "y1": 1,
-                    "fillcolor": "rgba(34,197,94,0.07)",
-                    "line": {
-                      "width": 0
-                    }
-                  }
-                ],
-                "annotations": [
-                  {
-                    "text": "Strang-Abgleich relativ (% der Spanne Strang-Ø − Raum)",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.1,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "$fn ({hass}) => { const s = hass.states['sensor.fbh_strang_abweichung_relativ']; const b = (s || {}).attributes || {}; const f = d => { if (!d) return '–'; const p = d.split('-'); const t = new Date(+p[0], +p[1]-1, +p[2]+1); return +p[2] + './' + t.getDate() + '.' + (t.getMonth()+1) + '.'; }; return b.letzte_nacht ? ('Nacht ' + f(b.letzte_nacht) + ' · Spanne Strang-Ø − Raum ' + b.l_spanne + ' K (Vornacht ' + b.v_spanne + ' K, Ø ' + b.spanne + ' K) · Vergleich Ø ' + (b.zeitraum || '') + ' (' + s.state + ' Nächte) · Klammer = Δ zum Ø') : 'keine Daten'; }\n",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.02,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 11,
-                      "color": "#22c55e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "",
-                  "name": "Letzte Nacht",
-                  "type": "bar",
-                  "orientation": "h",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; })\n",
-                  "text": "$ex (() => { const l = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; }), m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b[k] === 'number' ? b[k] : null; }); return l.map((v, i) => v === null ? '–' : (v > 0 ? '+' : '') + v.toFixed(1) + ' %' + (m[i] === null ? '' : ' (' + (v - m[i] >= 0 ? '+' : '−') + Math.abs(v - m[i]).toFixed(1) + ')')); })()\n",
-                  "customdata": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b[k] === 'number' ? b[k] : null; })\n",
-                  "textposition": "outside",
-                  "cliponaxis": false,
-                  "marker": {
-                    "color": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; }).map((v, i) => i === 15 ? '#ffffff' : v === null ? '#555555' : v >= 5 ? '#f97316' : v <= -5 ? '#3b82f6' : '#22c55e')\n"
-                  },
-                  "hovertemplate": "%{y}: %{x:+.1f} % · Ø 7 Nächte %{customdata:+.1f} %<extra>Letzte Nacht</extra>"
-                },
-                {
-                  "entity": "",
-                  "name": "Ø 7 Nächte davor",
-                  "type": "bar",
-                  "orientation": "h",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['' + k] === 'number' ? b['' + k] : null; })\n",
-                  "marker": {
-                    "color": "rgba(158,158,158,0.45)"
-                  },
-                  "hovertemplate": "%{y}: %{x:+.1f} %<extra>Ø 7 Nächte davor</extra>"
-                },
-                {
-                  "entity": "",
-                  "name": "Vornacht",
-                  "type": "scatter",
-                  "mode": "markers",
-                  "yaxis": "y",
-                  "y": [
-                    "Küche",
-                    "Wohnen 1",
-                    "Wohnen 2",
-                    "Wohnen 3",
-                    "Essen",
-                    "Spielen",
-                    "Gäste WC",
-                    "Entrée",
-                    "Galerie",
-                    "Eltern",
-                    "Dusche",
-                    "Hobby (Radiator)",
-                    "Yanik",
-                    "Bad",
-                    "Mael",
-                    "RL HK-II gesamt"
-                  ],
-                  "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['v_' + k] === 'number' ? b['v_' + k] : null; })\n",
-                  "marker": {
-                    "symbol": "diamond-open",
-                    "size": 9,
-                    "color": "#e5e7eb",
-                    "line": {
-                      "width": 1.5
-                    }
-                  },
-                  "hovertemplate": "%{y}: %{x:+.1f} %<extra>Vornacht</extra>"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Smart-Steuerung",
-          "path": "fbh-smart",
-          "icon": "mdi:home-thermometer-outline",
-          "cards": [
-            {
-              "type": "markdown",
-              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sperre = now().hour >= 6 and now().hour < 13 and pvrest >= states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set rohr = states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set rate = [k * (t - ta) - rohr / 3, 0.02] | max -%}\n{%- if t < 21.8 -%}{%- set zone = '🔴 unter Notregel HmIP (< 21.8 °C)' -%}\n{%- elif t < sich -%}{%- set zone = '🟠 Sicherheitsbereich (< ' ~ sich ~ ' °C) → EIN' -%}\n{%- elif t < mn -%}{%- set zone = '🟡 knapp unter Minimum (' ~ mn ~ ' °C)' -%}\n{%- elif t <= aus -%}{%- set zone = '🟢 im Zielbereich' -%}\n{%- else -%}{%- set zone = '🔵 über Prognose-AUS (' ~ aus ~ ' °C)' -%}{%- endif -%}\n{%- if on -%}\n{%- set m_mlz = [mlz - dur, 0] | max -%}\n{%- set cd = 'läuft – Mindestlaufzeit noch ' ~ hm(m_mlz) ~ ', danach AUS bei Prognose > ' ~ aus ~ ' °C' if m_mlz > 0 else 'läuft – AUS, sobald Prognose > ' ~ aus ~ ' °C' -%}\n{%- elif t < sich -%}{%- set cd = '**jetzt** (Sicherheit)' -%}\n{%- else -%}\n{%- set m_pause = [mp - dur, 0] | max -%}\n{%- set m_prog = ([p - ein, 0] | max) / rate * 60 if p >= ein else 0 -%}\n{%- set m_sperre = (today_at('13:00') - now()).total_seconds() / 60 if sperre and t >= mn else 0 -%}\n{%- set m = [m_pause, m_prog, m_sperre, m_lueft] | max -%}\n{%- set grund = 'Lüften' if m == m_lueft and m > 0 else ('Mindestpause' if m == m_pause and m > 0 else ('Sonnensperre' if m == m_sperre and m > 0 else 'Prognose < ' ~ ein ~ ' °C')) -%}\n{%- if m <= 0 -%}{%- set cd = '**jetzt**' -%}\n{%- elif m > 720 -%}{%- set cd = '**> 12 h** (Raum bleibt warm genug)' -%}\n{%- else -%}{%- set cd = '**≈ ' ~ hm(m) ~ '** → ca. ' ~ (now() + timedelta(minutes=m)).strftime('%H:%M') ~ ' Uhr <sub>(' ~ grund ~ ', Abkühlung ≈ ' ~ rate | round(2) ~ ' K/h)</sub>' -%}{%- endif -%}\n{%- endif %}\n| | |\n|---|---|\n| **FBH-Pumpe** | {{ '🟢 EIN' if on else '🔴 AUS' }} seit **{{ hm(dur) }}** |\n| **Entscheid** | {{ states('sensor.fbh_smart_entscheid') }}{{ ' · ✋ Hand-Pause bis ' ~ (as_datetime(state_attr('timer.fbh_hand_pause','finishes_at')) | as_local).strftime('%H:%M') if hand and state_attr('timer.fbh_hand_pause','finishes_at') else '' }} |\n| **Prognose in 3 h** | **{{ p }} °C** |\n| **Countdown bis EIN** | {{ cd }} |\n| **Raumtemperatur** | **{{ t }} °C** – {{ zone }} |\n\n<sub>Temperaturbereiche: < 21.8 Notregel HmIP · < {{ sich }} Sicherheit EIN · {{ mn }} Minimum · Prognose-Zielband {{ ein }}–{{ aus }} °C</sub>\n"
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 27,
-              "refresh_interval": 120,
-              "layout": {
-                "height": 420,
-                "margin": {
-                  "t": 70,
-                  "b": 90,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "range": [
-                    21.4,
-                    23.6
-                  ],
-                  "dtick": 0.2
-                },
-                "yaxis2": {
-                  "overlaying": "y",
-                  "visible": false,
-                  "range": [
-                    0,
-                    1
-                  ],
-                  "fixedrange": true
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "y": -0.1,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Raum Ist vs. Prognose mit Zielband – rechts von «jetzt» = Vorschau 3 h",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.08,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  },
-                  {
-                    "text": "jetzt",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x": "$ex new Date()",
-                    "y": 1.0,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 10,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ],
-                "shapes": [
-                  {
-                    "type": "line",
-                    "xref": "x",
-                    "yref": "paper",
-                    "x0": "$ex new Date()",
-                    "x1": "$ex new Date()",
-                    "y0": 0,
-                    "y1": 1,
-                    "line": {
-                      "color": "#9e9e9e",
-                      "width": 1,
-                      "dash": "dot"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "name": "FBH-Pumpe EIN",
-                  "yaxis": "y2",
-                  "fill": "tozeroy",
-                  "fillcolor": "rgba(34,197,94,0.10)",
-                  "line": {
-                    "color": "rgba(34,197,94,0.3)",
-                    "width": 0.5,
-                    "shape": "hv"
-                  },
-                  "filters": [
-                    {
-                      "map_y": "y === \"on\" ? 1 : 0"
-                    }
-                  ]
-                },
-                {
-                  "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "name": "Raum Ist",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ffffff",
-                    "width": 2.5,
-                    "shape": "hv"
-                  }
-                },
-                {
-                  "entity": "sensor.wohnraum_prognose",
-                  "name": "Prognose (3 h vorher berechnet)",
-                  "time_offset": "3h",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.5,
-                    "dash": "dot"
-                  }
-                },
-                {
-                  "entity": "input_number.fbh_raum_minimum",
-                  "name": "Raum Minimum",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_ein_unter",
-                  "name": "Prognose-EIN",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end",
-                  "time_offset": "3h"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_aus_ueber",
-                  "name": "Prognose-AUS",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#22c55e",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "end",
-                  "time_offset": "3h",
-                  "fill": "tonexty",
-                  "fillcolor": "rgba(34,197,94,0.10)"
-                }
-              ],
-              "time_offset": "3h"
-            },
-            {
-              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sschw = states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set sperre = is_state('sun.sun', 'above_horizon') and now().hour < 13 and pvrest >= sschw -%}\n{%- set aktiv = is_state('input_boolean.fbh_smart_aktiv', 'on') -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- set ok = '✅' -%}{%- set no = '❌' -%}\n{%- macro z(b) -%}{{ ok if b else no }}{%- endmacro -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- macro hh(m) -%}{{ '%02d:%02d' | format(m // 60, m % 60) }}{%- endmacro -%}\n{%- set hmn = now().hour * 60 + now().minute -%}\n{%- set nla = (state_attr('input_datetime.fbh_nachtladen_ab', 'timestamp') | int(77400)) // 60 -%}\n{%- set tz = states('input_number.fbh_totzeit_stunden') | float(1.5) -%}\n{%- set z06 = states('input_number.fbh_nachladen_ziel_06_uhr') | float(22.6) -%}\n{%- set z06n = (z06 - 0.1) | round(1) -%}\n{%- set p06 = states('sensor.wohnraum_prognose_06_uhr') | float(0) -%}\n{%- set wbon = states('input_number.aussen_prognose_mittel_6h') | float(99) < states('input_number.fbh_weitblick_aussen_unter') | float(-99) -%}\n{%- set nacht = hmn >= nla or hmn < 360 -%}\n{%- set lv_s = ok if aktiv else no -%}\n### 🗓️ Tagesablauf (jeden Tag gleich)\n| | Zeit | Regel | Temperaturbereich | Live | Bedingung jetzt |\n|:-:|---|---|---|:-:|---|\n| {{ '▶️' if nacht else '' }} | {{ hh(nla) }}–06:00 | Nachtladen, wenn Prognose 06 Uhr < {{ mn }} · Nachladen {{ hh(360 - (tz * 60) | int) }}–05:30 bis Ziel {{ z06 }} °C · Nachtpause ab Raum ≥ {{ z06n }} | EIN Prognose 06 Uhr < {{ mn }} / < {{ z06 }} · AUS Raum ≥ {{ z06n }} | {{ lv_s }} | {{ ('Prognose 06 Uhr ' ~ p06 ~ ' °C · Raum ' ~ t ~ ' °C') if nacht else '' }} |\n| {{ '' if nacht else '▶️' }} | 06:00–{{ hh(nla) }} | Prognose-Steuerung 3 h{{ ' mit Weitblick 5 h (aussen < 5 °C)' if wbon else '' }} | EIN Prognose < {{ ein }} · AUS > {{ aus }} | {{ lv_s }} | {{ '' if nacht else (z(p < ein) ~ ' EIN · ' ~ z(p > aus and t >= mn + 0.1) ~ ' AUS (Prognose ' ~ p ~ ' °C)') }} |\n\n### 🛡️ Vorrang\n| Regel | Temperaturbereich | Live | Bedingung jetzt |\n|---|---|:-:|---|\n| 🆘 HmIP-Notregel | Raum < 21.8 | ✅ | {{ z(t < 21.8) }} Raum {{ t }} °C |\n| 🛡️ Sicherheit EIN | Raum < {{ sich }} | {{ lv_s }} | {{ z(t < sich) }} Raum {{ t }} °C |\n| 🪟 Lüften: Zustand halten (Hibiscus, Kräuter, Küche + {{ nlm | int }} min) | bis Raum < {{ (mn - 0.5) | round(1) }} | {{ lv_s }} | {{ z(lueften) }} {{ ('offen' if offen > 0 else 'Nachlauf ' ~ hm(m_lueft)) if lueften else 'zu' }} |\n| ⏱️ {{ 'Mindestlaufzeit ' ~ hm(mlz) if on else 'Mindestpause ' ~ hm(mp) }} | – | {{ lv_s }} | {{ z(dur >= (mlz if on else mp)) }} {{ 'läuft' if on else 'steht' }} seit {{ hm(dur) }} |\n| ☀️ Sonnensperre bis 13:00 | PV-Rest ≥ {{ sschw }} kWh und Raum ≥ {{ mn }} | {{ lv_s }} | {{ z(sperre and t >= mn) }} PV-Rest {{ pvrest }} kWh |\n| ✋ Hand-Pause 3 h nach Eingriff | – | {{ lv_s }} | {{ z(hand) }} {{ 'läuft' if hand else 'keine' }} |\n",
-              "type": "markdown"
-            }
-          ]
-        },
-        {
-          "title": "Räume 24h",
-          "path": "fbh-raeume",
-          "icon": "mdi:chart-line",
-          "cards": [
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 24,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 420,
-                "margin": {
-                  "t": 55,
-                  "b": 141,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°"
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "xanchor": "left",
-                  "y": -0.08,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Erdgeschoss – letzte 24 h",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.06,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur",
-                  "name": "Küche",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur_2",
-                  "name": "Wohnen 1",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f97316",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur_2",
-                  "name": "Wohnen 2",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#f59e0b",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7ecf_temperatur_3",
-                  "name": "Wohnen 3",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#eab308",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur",
-                  "name": "Essen",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#22c55e",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur_2",
-                  "name": "Spielen",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#06b6d4",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab56147d3_temperatur_3",
-                  "name": "Gäste WC",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#8b5cf6",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur",
-                  "name": "Entrée",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ec4899",
-                    "width": 1.4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 24,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 400,
-                "margin": {
-                  "t": 55,
-                  "b": 119,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°"
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "xanchor": "left",
-                  "y": -0.08,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Obergeschoss – letzte 24 h",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.06,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "sensor.shelly1_8caab561c0b7_temperatur_3",
-                  "name": "Galerie",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#64748b",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur",
-                  "name": "Eltern",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#dc2626",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur_2",
-                  "name": "Dusche",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur",
-                  "name": "Yanik",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#d97706",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur_2",
-                  "name": "Bad",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#a855f7",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.shelly1_8caab55d7177_temperatur_3",
-                  "name": "Mael",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#db2777",
-                    "width": 1.4
-                  }
-                }
-              ]
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 24,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 340,
-                "margin": {
-                  "t": 55,
-                  "b": 97,
-                  "l": 45,
-                  "r": 10
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°"
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "xanchor": "left",
-                  "y": -0.08,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Untergeschoss – letzte 24 h",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.06,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 18,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "sensor.shelly1_c45bbe570c30_temperatur_3",
-                  "name": "Hobby (Radiator)",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#16a34a",
-                    "width": 1.4
-                  }
-                },
-                {
-                  "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur",
-                  "name": "WaKü",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#8b5cf6",
-                    "width": 1.4
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Prognose",
-          "path": "fbh-lernphase",
-          "icon": "mdi:table-clock",
-          "cards": [
-            {
-              "type": "markdown",
-              "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set H = states('input_number.fbh_vorhalt_stunden') | float(3) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set s = states('input_number.fbh_sonnenfaktor') | float(0) -%}\n{%- set pv = states('sensor.fbh_pv_prognose_vorhalt') | float(0) -%}\n{%- set p0 = 1 if is_state('switch.homematic_ip_fbh_pumpe_hk_ii', 'on') else 0 -%}\n{%- set a1 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 -%}\n{%- set a2 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 -%}\n{%- set a3 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set b1 = states('input_number.fbh_rohr_0_1_5h') | float(0) -%}{%- set b2 = states('input_number.fbh_rohr_1_5_3h') | float(0) -%}{%- set b3 = states('input_number.fbh_rohr_3_4_5h') | float(0) -%}\n{%- set kf = states('input_number.fbh_kaeltefaktor') | float(0) -%}\n{%- set kalt = [5 - ta, 0] | max -%}\n{%- set pj = states('input_number.fbh_pumpe_jetzt') | float(0) -%}\n{%- macro v(x) -%}{{ ('+' if x >= 0 else '−') ~ '%.2f' | format(x | abs) }} K{%- endmacro -%}\n### 🧮 Prognose in {{ H | round(0) }} h – Bausteine\n| Baustein | Grundlage | Beitrag |\n|---|---|---|\n| Raum jetzt | HmIP Innen | **{{ t }} °C** |\n| Auskühlung | k {{ k }} × (Raum − Aussen {{ ta | round(1) }} °C) × {{ H }} h | {{ v(- k * (t - ta) * H) }} |\n| Wärme im Estrich | Pumpe lief vor 0–1.5 h {{ (a1*100) | round(0) }} % × {{ b1 }} · 1.5–3 h {{ (a2*100) | round(0) }} % × {{ b2 }} · 3–4.5 h {{ (a3*100) | round(0) }} % × {{ b3 }} | {{ v(b1*a1 + b2*a2 + b3*a3) }} |\n| Kältezuschlag | Ø Laufanteil {{ ((a1+a2+a3+p0)/4*100) | round(0) }} % × (5 − Aussen) {{ kalt | round(1) }} K × {{ kf }} | {{ v((a1+a2+a3+p0)/4*kalt*kf) }} |\n| Pumpe jetzt | {{ 'EIN' if p0 else 'AUS' }} × {{ pj }} | {{ v(pj * p0) }} |\n| Sonne | {{ pv | round(2) }} kWh PV-Prognose (nächste {{ H | round(0) }} h) × {{ s }} | {{ v(s * pv) }} |\n| **Prognose 3 h** | Summe | **{{ states('sensor.wohnraum_prognose') }} °C** |\n| Weitblick 5 h | Prognose + {{ states('input_number.fbh_weitblick_pumpe') }} × (Pumpe jetzt − Anteil 3–4.5 h) | {{ states('sensor.wohnraum_prognose_weitblick') }} °C |\n| Prognose 06 Uhr | gleiche Bausteine ohne Pumpe, Korrektur {{ states('input_number.fbh_korrektur_06_uhr') }} K | {{ states('sensor.wohnraum_prognose_06_uhr') }} °C |\n\n<sub>Modell 29.11.2026, angepasst an 10 Tage 5-min-Daten (19.–29.11., 1700 Fälle ohne Lüften): Fehler nach 3 h ±0.12 K, ohne Verzerrung in allen Aussenbereichen (vorher ±0.24 K und im Mittel 0.15 K zu pessimistisch). Koeffizienten gelten für 3 h / 5 h.</sub>\n"
-            },
-            {
-              "type": "entities",
-              "title": "Steuerung & Parameter",
-              "show_header_toggle": false,
-              "entities": [
-                {
-                  "entity": "input_boolean.fbh_smart_aktiv",
-                  "name": "Smart LIVE (AUS = Beobachtung)"
-                },
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "name": "FBH-Pumpe (HK II)"
-                },
-                {
-                  "entity": "timer.fbh_hand_pause",
-                  "name": "Hand-Pause"
-                },
-                {
-                  "entity": "binary_sensor.fbh_lueften_aktiv",
-                  "name": "Lüften aktiv (inkl. Nachlauf)"
-                },
-                {
-                  "type": "section",
-                  "label": "Zielband & Schwellen"
-                },
-                {
-                  "entity": "input_number.fbh_raum_minimum",
-                  "name": "Raum-Minimum"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_ein_unter",
-                  "name": "Prognose-EIN (Zielband unten)"
-                },
-                {
-                  "entity": "input_number.fbh_prognose_aus_ueber",
-                  "name": "Prognose-AUS (Zielband oben)"
-                },
-                {
-                  "entity": "input_number.fbh_mindestlaufzeit",
-                  "name": "Mindestlaufzeit"
-                },
-                {
-                  "entity": "input_number.fbh_mindestpause",
-                  "name": "Mindestpause"
-                },
-                {
-                  "entity": "input_number.fbh_sonnensperre_ab_kwh",
-                  "name": "Sonnensperre ab PV-Rest"
-                },
-                {
-                  "entity": "input_number.fbh_lueften_nachlauf",
-                  "name": "Lüften Nachlauf"
-                },
-                {
-                  "type": "section",
-                  "label": "Modell"
-                },
-                {
-                  "entity": "input_number.fbh_vorhalt_stunden",
-                  "name": "Vorhalt H"
-                },
-                {
-                  "entity": "input_number.fbh_auskuehlfaktor_k",
-                  "name": "Auskühlfaktor k"
-                },
-                {
-                  "entity": "input_number.fbh_sonnenfaktor",
-                  "name": "Sonnenfaktor s"
-                },
-                {
-                  "entity": "input_number.fbh_rohr_0_1_5h",
-                  "name": "Estrich: Pumpe vor 0–1.5 h"
-                },
-                {
-                  "entity": "input_number.fbh_rohr_1_5_3h",
-                  "name": "Estrich: Pumpe vor 1.5–3 h"
-                },
-                {
-                  "entity": "input_number.fbh_rohr_3_4_5h",
-                  "name": "Estrich: Pumpe vor 3–4.5 h"
-                },
-                {
-                  "entity": "input_number.fbh_pumpe_jetzt",
-                  "name": "Pumpe jetzt"
-                },
-                {
-                  "entity": "input_number.fbh_kaeltefaktor",
-                  "name": "Kältezuschlag"
-                },
-                {
-                  "entity": "input_number.fbh_weitblick_pumpe",
-                  "name": "Weitblick: Pumpe"
-                },
-                {
-                  "entity": "input_number.fbh_korrektur_06_uhr",
-                  "name": "Korrektur Prognose 06 Uhr"
-                },
-                {
-                  "type": "section",
-                  "label": "Nachladen 06 Uhr"
-                },
-                {
-                  "entity": "input_number.fbh_nachladen_ziel_06_uhr",
-                  "name": "Nachladen: Ziel 06 Uhr"
-                },
-                {
-                  "entity": "input_number.fbh_totzeit_stunden",
-                  "name": "Totzeit FBH (Start = 06:00 − Totzeit)"
-                }
-              ]
-            },
-            {
-              "type": "markdown",
-              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set th = states('sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0) -%}\n{%- set band = '> 10 °C' if ta > 10 else ('5–10 °C' if ta >= 5 else ('0–5 °C' if ta >= 0 else '< 0 °C')) -%}\n## 🌡️ Aktueller Aussenbereich: **{{ band }}**\nmet.no-Mittel 6 h **{{ ta }} °C** · HmIP Unterstand {{ th }} °C · Raum {{ t }} °C\n\n| Modell jetzt | Wert |\n|---|---|\n| Auskühlfaktor k | {{ k }} K/h/K |\n| Auskühlung ohne FBH (Modell) | {{ (k * (t - ta)) | round(2) }} K/h |\n| Wärme im Estrich (3 h) | {{ (states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100) | round(2) }} K |\n| Vorhalt H | {{ states('input_number.fbh_vorhalt_stunden') }} h |\n| Modus | {{ '🟢 LIVE' if is_state('input_boolean.fbh_smart_aktiv','on') else '👁️ Beobachtung (HmIP schaltet)' }} |\n"
-            },
-            {
-              "type": "markdown",
-              "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set akt = 0 if ta > 10 else (1 if ta >= 5 else (2 if ta >= 0 else 3)) -%}\n{%- set rows = [\n ['> 10 °C', 'nicht gemessen (seit 19.11. keine Nacht > 10 °C) → Modell 0.005', '~0.08–0.1 K/h', '2–3 h', '+0.1 K', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~13 kWh', '16./17.–18./19.11.'],\n ['5–10 °C', '0.0048 → Modell 0.005', '~0.1–0.12 K/h', '~4 h', '+0.1 K (Peak nach 1.7 h)', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~19 kWh', '20./21.11.'],\n ['0–5 °C', '0.0049 → Modell 0.005', '~0.1–0.14 K/h', '4–5 h', '+0.1 K, 4–6 h ≥ 22.5 nach 2–7 h Lauf', '~±0 … +0.05 K/h', 'Weitblick 5 h', '18–27 kWh', '21./22.–25./26.11., Tag 27.11.'],\n ['< 0 °C', '0.0055 → Modell 0.005 + Kältezuschlag', '~0.09–0.12 K/h', '3.5–5 h', '+0.1–0.2 K; Takt 2 h EIN / 1 h AUS hält 22.5', '+0.03 … +0.1 K/h (Heizbeitrag 0.5 K / 3 h)', 'Weitblick 5 h + Heizbeitrag', '27.5–38.5 kWh · Verdichter ~73 % (Reserve)', '26./27., 27./28., 28./29.11.']\n] -%}\n### 📋 Prognosetabelle je Aussenbereich (Lernphase)\n<sub>Aussen = met.no-Mittel 6 h · Tag 06:00–21:30: EIN Prognose < 22.2, AUS > 22.5 · Nacht 21:30–06:00: Nachtpause ≥ 22.5, Ziel 06:00 22.5–22.6 · ▶ = aktueller Bereich · Stand 29.11.2026</sub>\n\n| | Aussen | k (K/h/K) | Auskühlung ohne FBH | Totzeit FBH | Nachwärme nach AUS | Netto bei Pumpe EIN | Vorhalt EIN | WP Nacht 18–11 | Messnächte |\n|:-:|---|---|---|---|---|---|---|---|---|\n{% for r in rows -%}\n| {{ '▶' if loop.index0 == akt else '' }} | {{ '**' ~ r[0] ~ '**' if loop.index0 == akt else r[0] }} | {{ r[1] }} | {{ r[2] }} | {{ r[3] }} | {{ r[4] }} | {{ r[5] }} | {{ r[6] }} | {{ r[7] }} | {{ r[8] }} |\n{% endfor %}\n<sub>< 0 °C, Nacht 28./29. (met.no −2.0 … −2.8 °C): WP-Verdichter 18–08 Uhr 10.3 von 14 h in Betrieb (73 %), dazu 3 FBH-Pausen à 1 h ohne Raumverlust → WP nicht an der Leistungsgrenze. Strom im Lauf 3.4–3.9 kW, Heizleistung geschätzt ~10–11 kW (AZ ~3), Ø Bedarf Heizung ~7 kW. Erkenntnis: bei Frost reicht ein Takt 2 h EIN / 1 h AUS, um 22.5 °C zu halten; k (Fit 29.11. mit Wärme im Estrich getrennt gerechnet): 0.0048–0.0055 in allen Bereichen → ein k = 0.005 für alle; die früheren Unterschiede je Bereich kamen von der Estrich-Wärme, nicht von der Gebäudehülle. Ein k je Bereich verbessert die Prognose nicht (±0.135 statt ±0.133 K).</sub>"
-            },
-            {
-              "type": "markdown",
-              "content": "### 🌙 Messprotokoll Nächte\n| Nacht | Aussen met.no / HmIP | Auskühlung ohne FBH | Nachwärme nach AUS | Totzeit | Prognosefehler 3 h | WP kWh (NT-Anteil) | Wärmeindex 18–08 (Laufzeit × Ø Spreizung) | Raum min. |\n|---|---|---|---|---|---|---|---|---|\n| 18./19.11. | – / 9.5–11.9 °C | – | +0.2 K nach 6.5 h Laufzeit | > 3 h | Smart zu tief (hätte ab 04:00 unnötig EIN) | 13.0 (91 %) | 46.9 K·h (8.7 h × 5.4 K) | 22.1 °C |\n| 20./21.11. | 6.0 / 8.2 °C | 0.1–0.12 K/h | +0.1 K (Peak nach 1.7 h), netto +0.3 K nach 3.5 h | ~4 h | −0.15 … −0.25 K (k 0.01) | 18.7 (83 %) | 50.0 K·h (8.3 h × 6.1 K) | 22.1 °C |\n| 21./22.11. (Sa/So) | 3.4–4.5 / 4.6–6.5 °C | ~0.1–0.14 K/h (17–21 Uhr) | +0.1 K nach 8.8 h Laufzeit (dann Sonne) | ~7 h (EIN 21:25 → Anstieg 04:28) | – (Beobachtung, HmIP schaltet) | 18.4 21–07 Uhr (100 %, Wochenende) | 56.7 K·h (9.2 h × 6.2 K) | 22.1 °C |\n| 22./23.11. | 3.1–3.9 / 5.0 °C | ~0.06 K/h (noch mit Nachwärme) | 22.5–22.6 bis 3.5 h, 7 h ≥ 22.3 nach 5 h Laufzeit | ~4 h | −0.08 … −0.26 K (zu pessimistisch) | 22.7 17–11 Uhr (58 %) | 54.1 K·h (8.0 h × 6.8 K) | 22.1 °C |\n| 23./24.11. LIVE | 1.5–2.3 / 2.7 °C | – (FBH lief) | +0.1 K (Peak 03:09), 4 h ≥ 22.5 nach 7.6 h Laufzeit | ~5 h (inkl. Lüften) | ±0 … −0.36 K | 26.9 18–08:30 Uhr (55 %) | 71.4 K·h (10.4 h × 6.9 K) | 21.9 °C |\n| 24./25.11. LIVE | ~3.6 / 2.2–2.9 °C | nicht messbar (Istwert 22.6 bis 23:55 eingefroren) | +0.1 K, ~6 h ≥ 22.5 nach 2 h Laufzeit | ~5 h (EIN 23:55 → Anstieg 05:05) | −0.10 … −0.14 K (zu optimistisch) | 21.9 18–08 Uhr (73 %) | 52.0 K·h (7.3 h × 7.2 K) | 22.1 °C |\n| 25./26.11. LIVE (Weitblick, Nachtladen) | 0.7–2.0 / 0.9–3.1 °C (Ø 2.7) | ~0.12 K/h tagsüber (08:46–12:13, ohne FBH) | +0.1 K (Peak 22.9 04:00–07:02), 6.4 h ≥ 22.6 nach 6.9 h Laufzeit | ~5 h (EIN 20:40 → Anstieg 01:51) | ±0 (05 Uhr) … −0.15 K (07–09 Uhr, zu optimistisch) | 20.6 18–11 Uhr (88 %) | 48.1 K·h (6.7 h × 7.2 K) | 22.6 °C nachts · ⚠️ Tag 26.11.: 21.9 °C (< 22.3 ab 10:59, Mittagsfenster ~17 kWh HT) |\n| 26./27.11. LIVE (Band halten) | ~−0.7 / Ø 1.0 °C | – (FBH lief) | 22.8–22.9 °C 03:48–10:56 (7 h > 22.7, Überschuss) | – | Heizbeitrag Modell −0.04, Ist +0.1 K/h | 29.3 18–11 Uhr (72 %) | 84.7 K·h (12.9 h × 6.6 K) | 22.2 °C (abends) · 06:00 22.9 |\n| 27./28.11. (Fr/Sa) | −1.5 … −2.3 / Ø 0.7 °C | ~0.09 K/h (22:48–02:16, Nachwärme klingt ab) | +0.2 K (22.7 nach 1.7 h), 5.2 h ≥ 22.6 nach 2.1 h Lauf | ~5 h (EIN 00:34 → Anstieg 05:44) | Weitblick −0.5 K zu pessimistisch (03:30) → Heizbeitrag 0.5 | 27.5 18–11 Uhr (80 %) | 74.8 K·h (10.9 h × 6.9 K) | 22.4 °C · 06:00 22.5 |\n| 28./29.11. (Sa/So, Vereinfachung + Heizbeitrag 0.5) | −2.0 … −2.8 / Ø −1.0, min −2.9 °C | ~0.12 K/h (16:07–17:50, in der Totzeit) | Takt 2 h EIN / 1 h AUS (23:54, 02:56) hält 22.5 °C 00:46–07:41 | ~3.5 h (EIN 16:07 → Anstieg 19:34) | Prognose 06 Uhr −0.13 K; Tag-Prognose 06:00 ohne Heizbeitrag −0.35 K → Lauf 06–08 unnötig | 38.5 18–11 Uhr (100 %, WE), davon WW 6.4 · Verdichter 73 % | 100.1 K·h (13.6 h × 7.4 K) | 22.2 °C (17:50) · 06:00 22.5 ✓ · ⚠️ Tag 29.11.: 23.2 °C (Sonne + Lauf 06–08) |\n\n**Wärmeindex letzte Nacht (live): {{ states('sensor.fbh_warmeindex_nacht') }} K·h** · {{ state_attr('sensor.fbh_warmeindex_nacht','h1') }} h × Ø {{ state_attr('sensor.fbh_warmeindex_nacht','s1') }} K · aussen HmIP Ø {{ state_attr('sensor.fbh_warmeindex_nacht','a1') }} °C <sub>(Index = Summe Spreizung VL−RL HK-II × Zeit bei FBH aktiv; relativ, ∝ eingebrachter Wärme bei konstantem Durchfluss)</sub>\n\n<sub>Änderungen: 21.11. 18:31 k 0.01 → 0.008 · 22.11. k 0.006, Heizkurve HK1 0.62 / HK2 0.51 · 23.11. 16:15 Smart-Komfort LIVE · 24.11. 19:00 Mittagsfenster LIVE · 25.11. ~17:05 Weitblick 5 h (bei < 5 °C), Nachtladen ab 21:30 vor Werktag, Abkühltrend bei eingefrorenem Istwert, Morgen-AUS 05:30 · 25.11. 21:56 Taco Essen/Mael zu, Spielen auf · 25.11. 22:15 Wärmeindex-Sensor. · 26.11.: Befund Nacht-AUS 03:34 zu früh vor kaltem Tag, Mittagsfenster 12:00 zu spät (Totzeit ~5 h) – Vorschläge in HA_FBH_Bilanz. 28.11. 11:51 Heizbeitrag 0.5 + Weitblick mit Heizbeitrag · 28.11. 13:22 Vereinfachung (kein Vorladen, Nachtpause 22.5, Ziel 06:00 22.6, HT/NT egal) · 28.11. 16:05 WW 53 °C / Hysterese 7 K. Nächste Ausbauschritte nach der Lernphase: Parameter je Bereich automatisch, lernende Korrektur.</sub>"
-            },
-            {
-              "type": "custom:plotly-graph",
-              "hours_to_show": 18,
-              "refresh_interval": 300,
-              "layout": {
-                "height": 380,
-                "margin": {
-                  "t": 60,
-                  "b": 80,
-                  "l": 45,
-                  "r": 45
-                },
-                "paper_bgcolor": "rgba(0,0,0,0)",
-                "plot_bgcolor": "rgba(0,0,0,0)",
-                "font": {
-                  "color": "#9e9e9e",
-                  "size": 11
-                },
-                "xaxis": {
-                  "showgrid": false,
-                  "color": "#9e9e9e",
-                  "tickformat": "%H:%M"
-                },
-                "yaxis": {
-                  "showgrid": true,
-                  "gridcolor": "#2a2a2a",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "title": {
-                    "text": "Raum"
-                  }
-                },
-                "yaxis2": {
-                  "overlaying": "y",
-                  "side": "right",
-                  "color": "#9e9e9e",
-                  "ticksuffix": "°",
-                  "showgrid": false,
-                  "title": {
-                    "text": "Aussen"
-                  }
-                },
-                "yaxis3": {
-                  "overlaying": "y",
-                  "visible": false,
-                  "range": [
-                    0,
-                    1
-                  ],
-                  "fixedrange": true
-                },
-                "showlegend": true,
-                "legend": {
-                  "orientation": "h",
-                  "x": 0,
-                  "y": -0.12,
-                  "yanchor": "top",
-                  "font": {
-                    "size": 10
-                  }
-                },
-                "annotations": [
-                  {
-                    "text": "Nacht: Raum, Aussen (met.no / HmIP) und FBH-Laufzeit",
-                    "xref": "paper",
-                    "yref": "paper",
-                    "x": 0,
-                    "y": 1.06,
-                    "xanchor": "left",
-                    "yanchor": "bottom",
-                    "showarrow": false,
-                    "font": {
-                      "size": 16,
-                      "color": "#9e9e9e"
-                    }
-                  }
-                ]
-              },
-              "entities": [
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "name": "FBH-Pumpe EIN",
-                  "yaxis": "y3",
-                  "fill": "tozeroy",
-                  "fillcolor": "rgba(34,197,94,0.10)",
-                  "line": {
-                    "color": "rgba(34,197,94,0.3)",
-                    "width": 0.5,
-                    "shape": "hv"
-                  },
-                  "filters": [
-                    {
-                      "map_y": "y === \"on\" ? 1 : 0"
-                    }
-                  ]
-                },
-                {
-                  "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "name": "Raum Ist",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ffffff",
-                    "width": 2.5,
-                    "shape": "hv"
-                  }
-                },
-                {
-                  "entity": "input_number.fbh_raum_minimum",
-                  "name": "Raum Minimum",
-                  "yaxis": "y",
-                  "line": {
-                    "color": "#ef4444",
-                    "width": 1,
-                    "dash": "dash",
-                    "shape": "hv"
-                  },
-                  "extend_to": "now"
-                },
-                {
-                  "entity": "input_number.aussen_prognose_mittel_6h",
-                  "name": "Aussen met.no 6 h",
-                  "yaxis": "y2",
-                  "line": {
-                    "color": "#3b82f6",
-                    "width": 1.5,
-                    "shape": "hv"
-                  }
-                },
-                {
-                  "entity": "sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "name": "Aussen HmIP",
-                  "yaxis": "y2",
-                  "line": {
-                    "color": "#06b6d4",
-                    "width": 1,
-                    "dash": "dot"
-                  }
-                }
-              ]
-            }
-          ]
+ "title": "FBH Heizungsraum",
+ "icon": "mdi:thermometer-lines",
+ "views": [
+  {
+   "title": "FBH Übersicht",
+   "path": "fbh-uebersicht",
+   "icon": "mdi:thermometer-lines",
+   "cards": [
+    {
+     "type": "horizontal-stack",
+     "cards": [
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "Speicher WW",
+       "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_3') | float(0) | round(1) }} °C",
+       "icon": "mdi:water-thermometer",
+       "icon_color": "{% set t = states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_3') | float(0) %} {% if t >= 55 %}red{% elif t >= 45 %}orange{% else %}blue{% endif %}\n",
+       "layout": "vertical",
+       "card_mod": {
+        "style": "ha-card { border-left: 3px solid #ef4444; }"
+       }
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "Speicher bei VL",
+       "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur') | float(0) | round(1) }} °C",
+       "icon": "mdi:thermometer-water",
+       "icon_color": "{% set t = states('sensor.ww_mitte_rl_ist_ww_oben_temperatur') | float(0) %} {% if t >= 50 %}red{% elif t >= 40 %}orange{% else %}blue{% endif %}\n",
+       "layout": "vertical"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "Speicher bei RL",
+       "secondary": "{{ states('sensor.ww_mitte_rl_ist_ww_oben_temperatur_2') | float(0) | round(1) }} °C",
+       "icon": "mdi:thermometer-chevron-down",
+       "icon_color": "blue",
+       "layout": "vertical"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "VL HK-II",
+       "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3') | float(0) | round(1) }} °C",
+       "icon": "mdi:thermometer-chevron-up",
+       "icon_color": "orange",
+       "layout": "vertical"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "RL HK-II",
+       "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2') | float(0) | round(1) }} °C",
+       "icon": "mdi:thermometer-chevron-down",
+       "icon_color": "cyan",
+       "layout": "vertical"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "primary": "WaKü",
+       "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) | round(1) }} °C",
+       "icon": "mdi:water-pump",
+       "icon_color": "blue",
+       "layout": "vertical"
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 24,
+     "refresh_interval": 60,
+     "layout": {
+      "height": 470,
+      "margin": {
+       "t": 95,
+       "b": 120,
+       "l": 45,
+       "r": 50
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°",
+       "range": [
+        15,
+        60
+       ],
+       "fixedrange": true,
+       "dtick": 5
+      },
+      "yaxis2": {
+       "overlaying": "y",
+       "side": "right",
+       "visible": true,
+       "showgrid": false,
+       "color": "#06b6d4",
+       "tickformat": ".2s",
+       "ticksuffix": "W",
+       "range": [
+        0,
+        7000
+       ],
+       "fixedrange": true,
+       "hoverformat": ".1f",
+       "dtick": 1000
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "xanchor": "left",
+       "y": -0.09,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Speicher & Heizkreis",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.13,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 20,
+         "color": "#9e9e9e"
         }
+       },
+       {
+        "text": "$fn ({hass}) => 'Speicher WW ' + (Math.round((parseFloat(hass.states['sensor.ww_mitte_rl_ist_ww_oben_temperatur_3'].state)||0)*10)/10).toFixed(1) + ' °C'\n",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.05,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 14,
+         "color": "#ef4444"
+        }
+       },
+       {
+        "text": "$fn ({hass}) => 'WP ' + Math.round(parseFloat(hass.states['sensor.energy_manager_wp_aktuell_w'].state)||0) + ' W'\n",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.0,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 11,
+         "color": "#06b6d4"
+        }
+       }
       ]
+     },
+     "entities": [
+      {
+       "entity": "sensor.energy_manager_wp_aktuell_w",
+       "name": "WP Leistung",
+       "yaxis": "y2",
+       "fill": "tozeroy",
+       "fillcolor": "rgba(6,182,212,0.15)",
+       "line": {
+        "color": "rgba(6,182,212,0.5)",
+        "width": 0.5,
+        "shape": "hv"
+       },
+       "hovertemplate": "WP Leistung: %{y:.1f} W<extra></extra>"
+      },
+      {
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
+       "name": "Speicher WW",
+       "yaxis": "y",
+       "line": {
+        "color": "#ef4444",
+        "width": 2
+       }
+      },
+      {
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur",
+       "name": "Speicher bei VL",
+       "yaxis": "y",
+       "line": {
+        "color": "#f97316",
+        "width": 2
+       }
+      },
+      {
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_2",
+       "name": "Speicher bei RL",
+       "yaxis": "y",
+       "line": {
+        "color": "#3b82f6",
+        "width": 1.5
+       }
+      },
+      {
+       "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3",
+       "name": "VL HK-II",
+       "yaxis": "y",
+       "line": {
+        "color": "#f59e0b",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2",
+       "name": "RL HK-II",
+       "yaxis": "y",
+       "line": {
+        "color": "#06b6d4",
+        "width": 1.2
+       }
+      }
+     ]
+    },
+    {
+     "type": "vertical-stack",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "### Erdgeschoss"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Küche",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:stove",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Wohnen 1",
+         "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur_2') | float(0) | round(1) }} °C",
+         "icon": "mdi:sofa",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Wohnen 2",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur_2') | float(0) | round(1) }} °C",
+         "icon": "mdi:sofa-outline",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Wohnen 3",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7ecf_temperatur_3') | float(0) | round(1) }} °C",
+         "icon": "mdi:sofa-single",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7ecf_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Essen",
+         "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:silverware-fork-knife",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Spielen",
+         "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur_2') | float(0) | round(1) }} °C",
+         "icon": "mdi:toy-brick",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Gäste WC",
+         "secondary": "{{ states('sensor.shelly1_8caab56147d3_temperatur_3') | float(0) | round(1) }} °C",
+         "icon": "mdi:toilet",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab56147d3_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Entrée",
+         "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:door-open",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "vertical-stack",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "### Obergeschoss"
+      },
+      {
+       "type": "grid",
+       "columns": 3,
+       "square": false,
+       "cards": [
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Galerie",
+         "secondary": "{{ states('sensor.shelly1_8caab561c0b7_temperatur_3') | float(0) | round(1) }} °C",
+         "icon": "mdi:stairs",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab561c0b7_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Eltern",
+         "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:bed-king",
+         "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Dusche",
+         "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur_2') | float(0) | round(1) }} °C",
+         "icon": "mdi:shower",
+         "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Yanik",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:bed-single",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Bad",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur_2') | float(0) | round(1) }} °C",
+         "icon": "mdi:bathtub-outline",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur_2') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Mael",
+         "secondary": "{{ states('sensor.shelly1_8caab55d7177_temperatur_3') | float(0) | round(1) }} °C",
+         "icon": "mdi:bed-single-outline",
+         "icon_color": "{% set t = states('sensor.shelly1_8caab55d7177_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "vertical-stack",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "### Untergeschoss"
+      },
+      {
+       "type": "grid",
+       "columns": 2,
+       "square": false,
+       "cards": [
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "Hobby",
+         "secondary": "{{ states('sensor.shelly1_c45bbe570c30_temperatur_3') | float(0) | round(1) }} °C",
+         "icon": "mdi:radiator",
+         "icon_color": "{% set t = states('sensor.shelly1_c45bbe570c30_temperatur_3') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        },
+        {
+         "type": "custom:mushroom-template-card",
+         "primary": "WaKü",
+         "secondary": "{{ states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) | round(1) }} °C",
+         "icon": "mdi:washing-machine",
+         "icon_color": "{% set t = states('sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur') | float(0) %} {% if t >= 24 %}red{% elif t >= 21 %}green{% else %}blue{% endif %}\n",
+         "layout": "vertical"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 24,
+     "refresh_interval": 120,
+     "layout": {
+      "height": 560,
+      "margin": {
+       "t": 80,
+       "b": 175,
+       "l": 45,
+       "r": 10
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°",
+       "range": [
+        19,
+        37
+       ]
+      },
+      "yaxis2": {
+       "overlaying": "y",
+       "visible": false,
+       "range": [
+        0,
+        1
+       ],
+       "fixedrange": true
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "xanchor": "left",
+       "y": -0.07,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "FBH-Stränge Rücklauf (24 h)",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.1,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 20,
+         "color": "#9e9e9e"
+        }
+       },
+       {
+        "text": "$fn ({hass}) => 'RL HK-II ' + (Math.round((parseFloat(hass.states['sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'].state)||0)*10)/10).toFixed(1) + '° · VL ' + (Math.round((parseFloat(hass.states['sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3'].state)||0)*10)/10).toFixed(1) + '°'\n",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 12,
+         "color": "#06b6d4"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+       "name": "FBH-Pumpe EIN",
+       "yaxis": "y2",
+       "showlegend": false,
+       "fill": "tozeroy",
+       "fillcolor": "rgba(34,197,94,0.07)",
+       "line": {
+        "color": "rgba(34,197,94,0.25)",
+        "width": 0.5,
+        "shape": "hv"
+       },
+       "filters": [
+        {
+         "map_y": "y === \"on\" ? 1 : 0"
+        }
+       ]
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur",
+       "name": "Küche",
+       "yaxis": "y",
+       "line": {
+        "color": "#ef4444",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur_2",
+       "name": "Wohnen 1",
+       "yaxis": "y",
+       "line": {
+        "color": "#f97316",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur_2",
+       "name": "Wohnen 2",
+       "yaxis": "y",
+       "line": {
+        "color": "#f59e0b",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur_3",
+       "name": "Wohnen 3",
+       "yaxis": "y",
+       "line": {
+        "color": "#eab308",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur",
+       "name": "Essen",
+       "yaxis": "y",
+       "line": {
+        "color": "#22c55e",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur_2",
+       "name": "Spielen",
+       "yaxis": "y",
+       "line": {
+        "color": "#06b6d4",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur_3",
+       "name": "Gäste WC",
+       "yaxis": "y",
+       "line": {
+        "color": "#8b5cf6",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur",
+       "name": "Entrée",
+       "yaxis": "y",
+       "line": {
+        "color": "#ec4899",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur_3",
+       "name": "Galerie",
+       "yaxis": "y",
+       "line": {
+        "color": "#64748b",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur",
+       "name": "Eltern",
+       "yaxis": "y",
+       "line": {
+        "color": "#dc2626",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur_2",
+       "name": "Dusche",
+       "yaxis": "y",
+       "line": {
+        "color": "#3b82f6",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur_3",
+       "name": "Hobby (Radiator)",
+       "yaxis": "y",
+       "line": {
+        "color": "#16a34a",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur",
+       "name": "Yanik",
+       "yaxis": "y",
+       "line": {
+        "color": "#d97706",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur_2",
+       "name": "Bad",
+       "yaxis": "y",
+       "line": {
+        "color": "#a855f7",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur_3",
+       "name": "Mael",
+       "yaxis": "y",
+       "line": {
+        "color": "#db2777",
+        "width": 1.2
+       }
+      },
+      {
+       "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2",
+       "name": "RL HK-II gesamt",
+       "yaxis": "y",
+       "line": {
+        "color": "#ffffff",
+        "width": 3
+       }
+      },
+      {
+       "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_3",
+       "name": "VL HK-II",
+       "yaxis": "y",
+       "line": {
+        "color": "#f59e0b",
+        "width": 1.5,
+        "dash": "dash"
+       }
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 1,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 680,
+      "margin": {
+       "t": 80,
+       "b": 70,
+       "l": 115,
+       "r": 20
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "type": "linear",
+       "range": [
+        -1,
+        1
+       ],
+       "ticksuffix": " K",
+       "dtick": 0.2,
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "zeroline": true,
+       "zerolinecolor": "#888888",
+       "color": "#9e9e9e"
+      },
+      "yaxis": {
+       "type": "category",
+       "autorange": "reversed",
+       "color": "#cccccc"
+      },
+      "showlegend": true,
+      "barmode": "group",
+      "bargap": 0.25,
+      "bargroupgap": 0.05,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "y": -0.04,
+       "yanchor": "top",
+       "font": {
+        "size": 11
+       }
+      },
+      "shapes": [
+       {
+        "type": "rect",
+        "xref": "x",
+        "yref": "paper",
+        "x0": -0.4,
+        "x1": 0.4,
+        "y0": 0,
+        "y1": 1,
+        "fillcolor": "rgba(34,197,94,0.07)",
+        "line": {
+         "width": 0
+        }
+       }
+      ],
+      "annotations": [
+       {
+        "text": "Strang-Abgleich Ø Abw.",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.1,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       },
+       {
+        "text": "$fn ({hass}) => { const s = hass.states['sensor.fbh_strang_abweichung']; const a = (s || {}).attributes || {}; const b = (hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}; return a.fenster ? ('Nacht ' + a.fenster + ' · ' + s.state + ' Werte' + (b.zeitraum ? ' · Vergleich Ø ' + b.zeitraum + ' (' + hass.states['sensor.fbh_strang_abweichung_7_naechte'].state + ' Nächte) · Klammer = Δ zum Ø' : '')) : 'keine Daten (FBH-Pumpe lief letzte Nacht nicht eingeschwungen)'; }\n",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 11,
+         "color": "#22c55e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "",
+       "name": "Letzte Nacht",
+       "type": "bar",
+       "orientation": "h",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); })\n",
+       "text": "$ex (() => { const l = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); }), m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); }); return l.map((v, i) => v === null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2) + ' K' + (m[i] === null ? '' : ' (' + (v - m[i] >= 0 ? '+' : '−') + Math.abs(v - m[i]).toFixed(2) + ')')); })()\n",
+       "customdata": "$ex (() => { const m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); }), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map((k, i) => [m[i], typeof a['hub_' + k] === 'number' ? a['hub_' + k] : null]); })()\n",
+       "textposition": "outside",
+       "cliponaxis": false,
+       "marker": {
+        "color": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}), a = ((hass.states['sensor.fbh_strang_abweichung'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : (typeof a[k] === 'number' ? a[k] : null); }).map((v, i) => i === 15 ? '#ffffff' : v === null ? '#555555' : v >= 0.4 ? '#f97316' : v <= -0.4 ? '#3b82f6' : '#22c55e')\n"
+       },
+       "hovertemplate": "%{y}: %{x:+.2f} K · Ø 7 Nächte %{customdata[0]:+.2f} K · Hub je Takt %{customdata[1]:.1f} K<extra>Letzte Nacht</extra>"
+      },
+      {
+       "entity": "",
+       "name": "Ø 7 Nächte davor",
+       "type": "bar",
+       "orientation": "h",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b[k] === 'number' ? b[k] : null); })\n",
+       "marker": {
+        "color": "rgba(158,158,158,0.45)"
+       },
+       "hovertemplate": "%{y}: %{x:+.2f} K<extra>Ø 7 Nächte davor</extra>"
+      },
+      {
+       "entity": "",
+       "name": "Vornacht",
+       "type": "scatter",
+       "mode": "markers",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_7_naechte'] || {}).attributes || {}); return (typeof b['v_' + k] === 'number' ? b['v_' + k] : null); })\n",
+       "marker": {
+        "symbol": "diamond-open",
+        "size": 9,
+        "color": "#e5e7eb",
+        "line": {
+         "width": 1.5
+        }
+       },
+       "hovertemplate": "%{y}: %{x:+.2f} K<extra>Vornacht</extra>"
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 1,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 680,
+      "margin": {
+       "t": 80,
+       "b": 70,
+       "l": 115,
+       "r": 20
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "type": "linear",
+       "range": [
+        -25,
+        25
+       ],
+       "ticksuffix": " %",
+       "dtick": 5,
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "zeroline": true,
+       "zerolinecolor": "#888888",
+       "color": "#9e9e9e"
+      },
+      "yaxis": {
+       "type": "category",
+       "autorange": "reversed",
+       "color": "#cccccc"
+      },
+      "showlegend": true,
+      "barmode": "group",
+      "bargap": 0.25,
+      "bargroupgap": 0.05,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "y": -0.04,
+       "yanchor": "top",
+       "font": {
+        "size": 11
+       }
+      },
+      "shapes": [
+       {
+        "type": "rect",
+        "xref": "x",
+        "yref": "paper",
+        "x0": -5,
+        "x1": 5,
+        "y0": 0,
+        "y1": 1,
+        "fillcolor": "rgba(34,197,94,0.07)",
+        "line": {
+         "width": 0
+        }
+       }
+      ],
+      "annotations": [
+       {
+        "text": "Strang-Abgleich relativ (% der Spanne Strang-Ø − Raum)",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.1,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       },
+       {
+        "text": "$fn ({hass}) => { const s = hass.states['sensor.fbh_strang_abweichung_relativ']; const b = (s || {}).attributes || {}; const f = d => { if (!d) return '–'; const p = d.split('-'); const t = new Date(+p[0], +p[1]-1, +p[2]+1); return +p[2] + './' + t.getDate() + '.' + (t.getMonth()+1) + '.'; }; return b.letzte_nacht ? ('Nacht ' + f(b.letzte_nacht) + ' · Spanne Strang-Ø − Raum ' + b.l_spanne + ' K (Vornacht ' + b.v_spanne + ' K, Ø ' + b.spanne + ' K) · Vergleich Ø ' + (b.zeitraum || '') + ' (' + s.state + ' Nächte) · Klammer = Δ zum Ø') : 'keine Daten'; }\n",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 11,
+         "color": "#22c55e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "",
+       "name": "Letzte Nacht",
+       "type": "bar",
+       "orientation": "h",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; })\n",
+       "text": "$ex (() => { const l = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; }), m = ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b[k] === 'number' ? b[k] : null; }); return l.map((v, i) => v === null ? '–' : (v > 0 ? '+' : '') + v.toFixed(1) + ' %' + (m[i] === null ? '' : ' (' + (v - m[i] >= 0 ? '+' : '−') + Math.abs(v - m[i]).toFixed(1) + ')')); })()\n",
+       "customdata": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b[k] === 'number' ? b[k] : null; })\n",
+       "textposition": "outside",
+       "cliponaxis": false,
+       "marker": {
+        "color": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['l_' + k] === 'number' ? b['l_' + k] : null; }).map((v, i) => i === 15 ? '#ffffff' : v === null ? '#555555' : v >= 5 ? '#f97316' : v <= -5 ? '#3b82f6' : '#22c55e')\n"
+       },
+       "hovertemplate": "%{y}: %{x:+.1f} % · Ø 7 Nächte %{customdata:+.1f} %<extra>Letzte Nacht</extra>"
+      },
+      {
+       "entity": "",
+       "name": "Ø 7 Nächte davor",
+       "type": "bar",
+       "orientation": "h",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['' + k] === 'number' ? b['' + k] : null; })\n",
+       "marker": {
+        "color": "rgba(158,158,158,0.45)"
+       },
+       "hovertemplate": "%{y}: %{x:+.1f} %<extra>Ø 7 Nächte davor</extra>"
+      },
+      {
+       "entity": "",
+       "name": "Vornacht",
+       "type": "scatter",
+       "mode": "markers",
+       "yaxis": "y",
+       "y": [
+        "Küche",
+        "Wohnen 1",
+        "Wohnen 2",
+        "Wohnen 3",
+        "Essen",
+        "Spielen",
+        "Gäste WC",
+        "Entrée",
+        "Galerie",
+        "Eltern",
+        "Dusche",
+        "Hobby (Radiator)",
+        "Yanik",
+        "Bad",
+        "Mael",
+        "RL HK-II gesamt"
+       ],
+       "x": "$ex ['kueche','wohnen1','wohnen2','wohnen3','essen','spielen','gaestewc','entree','galerie','eltern','dusche','hobby','yanik','bad','mael','rl_hk2'].map(k => { const b = ((hass.states['sensor.fbh_strang_abweichung_relativ'] || {}).attributes || {}); return typeof b['v_' + k] === 'number' ? b['v_' + k] : null; })\n",
+       "marker": {
+        "symbol": "diamond-open",
+        "size": 9,
+        "color": "#e5e7eb",
+        "line": {
+         "width": 1.5
+        }
+       },
+       "hovertemplate": "%{y}: %{x:+.1f} %<extra>Vornacht</extra>"
+      }
+     ]
     }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Smart-Steuerung",
+   "path": "fbh-smart",
+   "icon": "mdi:home-thermometer-outline",
+   "cards": [
+    {
+     "type": "markdown",
+     "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sperre = now().hour >= 6 and now().hour < 13 and pvrest >= states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set rohr = states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set rate = [k * (t - ta) - rohr / 3, 0.02] | max -%}\n{%- if t < 21.8 -%}{%- set zone = '🔴 unter Notregel HmIP (< 21.8 °C)' -%}\n{%- elif t < sich -%}{%- set zone = '🟠 Sicherheitsbereich (< ' ~ sich ~ ' °C) → EIN' -%}\n{%- elif t < mn -%}{%- set zone = '🟡 knapp unter Minimum (' ~ mn ~ ' °C)' -%}\n{%- elif t <= aus -%}{%- set zone = '🟢 im Zielbereich' -%}\n{%- else -%}{%- set zone = '🔵 über Prognose-AUS (' ~ aus ~ ' °C)' -%}{%- endif -%}\n{%- if on -%}\n{%- set m_mlz = [mlz - dur, 0] | max -%}\n{%- set cd = 'läuft – Mindestlaufzeit noch ' ~ hm(m_mlz) ~ ', danach AUS bei Prognose > ' ~ aus ~ ' °C' if m_mlz > 0 else 'läuft – AUS, sobald Prognose > ' ~ aus ~ ' °C' -%}\n{%- elif t < sich -%}{%- set cd = '**jetzt** (Sicherheit)' -%}\n{%- else -%}\n{%- set m_pause = [mp - dur, 0] | max -%}\n{%- set m_prog = ([p - ein, 0] | max) / rate * 60 if p >= ein else 0 -%}\n{%- set m_sperre = (today_at('13:00') - now()).total_seconds() / 60 if sperre and t >= mn else 0 -%}\n{%- set m = [m_pause, m_prog, m_sperre, m_lueft] | max -%}\n{%- set grund = 'Lüften' if m == m_lueft and m > 0 else ('Mindestpause' if m == m_pause and m > 0 else ('Sonnensperre' if m == m_sperre and m > 0 else 'Prognose < ' ~ ein ~ ' °C')) -%}\n{%- if m <= 0 -%}{%- set cd = '**jetzt**' -%}\n{%- elif m > 720 -%}{%- set cd = '**> 12 h** (Raum bleibt warm genug)' -%}\n{%- else -%}{%- set cd = '**≈ ' ~ hm(m) ~ '** → ca. ' ~ (now() + timedelta(minutes=m)).strftime('%H:%M') ~ ' Uhr <sub>(' ~ grund ~ ', Abkühlung ≈ ' ~ rate | round(2) ~ ' K/h)</sub>' -%}{%- endif -%}\n{%- endif %}\n| | |\n|---|---|\n| **FBH-Pumpe** | {{ '🟢 EIN' if on else '🔴 AUS' }} seit **{{ hm(dur) }}** |\n| **Entscheid** | {{ states('sensor.fbh_smart_entscheid') }}{{ ' · ✋ Hand-Pause bis ' ~ (as_datetime(state_attr('timer.fbh_hand_pause','finishes_at')) | as_local).strftime('%H:%M') if hand and state_attr('timer.fbh_hand_pause','finishes_at') else '' }} |\n| **Prognose in 3 h** | **{{ p }} °C** |\n| **Countdown bis EIN** | {{ cd }} |\n| **Raumtemperatur** | **{{ t }} °C** – {{ zone }} |\n\n<sub>Temperaturbereiche: < 21.8 Notregel HmIP · < {{ sich }} Sicherheit EIN · {{ mn }} Minimum · Prognose-Zielband {{ ein }}–{{ aus }} °C</sub>\n"
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 27,
+     "refresh_interval": 120,
+     "layout": {
+      "height": 420,
+      "margin": {
+       "t": 70,
+       "b": 90,
+       "l": 45,
+       "r": 10
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°",
+       "range": [
+        21.4,
+        23.6
+       ],
+       "dtick": 0.2
+      },
+      "yaxis2": {
+       "overlaying": "y",
+       "visible": false,
+       "range": [
+        0,
+        1
+       ],
+       "fixedrange": true
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "y": -0.1,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Raum Ist vs. Prognose mit Zielband – rechts von «jetzt» = Vorschau 3 h",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.08,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       },
+       {
+        "text": "jetzt",
+        "xref": "x",
+        "yref": "paper",
+        "x": "$ex new Date()",
+        "y": 1.0,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 10,
+         "color": "#9e9e9e"
+        }
+       }
+      ],
+      "shapes": [
+       {
+        "type": "line",
+        "xref": "x",
+        "yref": "paper",
+        "x0": "$ex new Date()",
+        "x1": "$ex new Date()",
+        "y0": 0,
+        "y1": 1,
+        "line": {
+         "color": "#9e9e9e",
+         "width": 1,
+         "dash": "dot"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+       "name": "FBH-Pumpe EIN",
+       "yaxis": "y2",
+       "fill": "tozeroy",
+       "fillcolor": "rgba(34,197,94,0.10)",
+       "line": {
+        "color": "rgba(34,197,94,0.3)",
+        "width": 0.5,
+        "shape": "hv"
+       },
+       "filters": [
+        {
+         "map_y": "y === \"on\" ? 1 : 0"
+        }
+       ]
+      },
+      {
+       "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
+       "name": "Raum Ist",
+       "yaxis": "y",
+       "line": {
+        "color": "#ffffff",
+        "width": 2.5,
+        "shape": "hv"
+       }
+      },
+      {
+       "entity": "sensor.wohnraum_prognose",
+       "name": "Prognose (3 h vorher berechnet)",
+       "time_offset": "3h",
+       "yaxis": "y",
+       "line": {
+        "color": "#f59e0b",
+        "width": 1.5,
+        "dash": "dot"
+       }
+      },
+      {
+       "entity": "input_number.fbh_raum_minimum",
+       "name": "Raum Minimum",
+       "yaxis": "y",
+       "line": {
+        "color": "#ef4444",
+        "width": 1,
+        "dash": "dash",
+        "shape": "hv"
+       },
+       "extend_to": "end"
+      },
+      {
+       "entity": "input_number.fbh_prognose_ein_unter",
+       "name": "Prognose-EIN",
+       "yaxis": "y",
+       "line": {
+        "color": "#3b82f6",
+        "width": 1,
+        "dash": "dash",
+        "shape": "hv"
+       },
+       "extend_to": "end",
+       "time_offset": "3h"
+      },
+      {
+       "entity": "input_number.fbh_prognose_aus_ueber",
+       "name": "Prognose-AUS",
+       "yaxis": "y",
+       "line": {
+        "color": "#22c55e",
+        "width": 1,
+        "dash": "dash",
+        "shape": "hv"
+       },
+       "extend_to": "end",
+       "time_offset": "3h",
+       "fill": "tonexty",
+       "fillcolor": "rgba(34,197,94,0.10)"
+      }
+     ],
+     "time_offset": "3h"
+    },
+    {
+     "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set p = states('sensor.wohnraum_prognose') | float(0) -%}\n{%- set mn = states('input_number.fbh_raum_minimum') | float(22.3) -%}\n{%- set ein = states('input_number.fbh_prognose_ein_unter') | float(22.2) -%}\n{%- set aus = states('input_number.fbh_prognose_aus_ueber') | float(22.5) -%}\n{%- set sich = (mn - 0.1) | round(1) -%}\n{%- set pumpe = states.switch.homematic_ip_fbh_pumpe_hk_ii -%}\n{%- set on = pumpe is not none and pumpe.state == 'on' -%}\n{%- set dur = ((now() - pumpe.last_changed).total_seconds() / 60) if pumpe is not none else 0 -%}\n{%- set mlz = states('input_number.fbh_mindestlaufzeit') | float(0) -%}\n{%- set mp = states('input_number.fbh_mindestpause') | float(0) -%}\n{%- set pvrest = states('sensor.fbh_pv_rest_heute') | float(0) -%}\n{%- set sschw = states('input_number.fbh_sonnensperre_ab_kwh') | float(99) -%}\n{%- set sperre = is_state('sun.sun', 'above_horizon') and now().hour < 13 and pvrest >= sschw -%}\n{%- set aktiv = is_state('input_boolean.fbh_smart_aktiv', 'on') -%}\n{%- set hand = not is_state('timer.fbh_hand_pause', 'idle') -%}\n{%- set lueften = is_state('binary_sensor.fbh_lueften_aktiv', 'on') -%}\n{%- set offen = ['binary_sensor.homematic_ip_turkontakt_hibiscus_tur','binary_sensor.homematic_ip_turkontakt_krauter_tur','binary_sensor.homematic_ip_fensterkontakt_kuche_tur'] | select('is_state','on') | list | count -%}\n{%- set nlm = states('input_number.fbh_lueften_nachlauf') | float(30) -%}\n{%- set lts = state_attr('input_datetime.fbh_lueften_zuletzt_geschlossen','timestamp') -%}\n{%- set m_lueft = 0 if not lueften else (nlm if offen > 0 else [nlm - (now().timestamp() - (lts or 0)) / 60, 0] | max) -%}\n{%- set ok = '✅' -%}{%- set no = '❌' -%}\n{%- macro z(b) -%}{{ ok if b else no }}{%- endmacro -%}\n{%- macro hm(m) -%}{%- set m = [m, 0] | max | int -%}{{ '%d:%02d' | format(m // 60, m % 60) }} h{%- endmacro -%}\n{%- macro hh(m) -%}{{ '%02d:%02d' | format(m // 60, m % 60) }}{%- endmacro -%}\n{%- set hmn = now().hour * 60 + now().minute -%}\n{%- set nla = (state_attr('input_datetime.fbh_nachtladen_ab', 'timestamp') | int(77400)) // 60 -%}\n{%- set tz = states('input_number.fbh_totzeit_stunden') | float(1.5) -%}\n{%- set z06 = states('input_number.fbh_nachladen_ziel_06_uhr') | float(22.6) -%}\n{%- set z06n = (z06 - 0.1) | round(1) -%}\n{%- set p06 = states('sensor.wohnraum_prognose_06_uhr') | float(0) -%}\n{%- set wbon = states('input_number.aussen_prognose_mittel_6h') | float(99) < states('input_number.fbh_weitblick_aussen_unter') | float(-99) -%}\n{%- set nacht = hmn >= nla or hmn < 360 -%}\n{%- set lv_s = ok if aktiv else no -%}\n### 🗓️ Tagesablauf (jeden Tag gleich)\n| | Zeit | Regel | Temperaturbereich | Live | Bedingung jetzt |\n|:-:|---|---|---|:-:|---|\n| {{ '▶️' if nacht else '' }} | {{ hh(nla) }}–06:00 | Nachtladen, wenn Prognose 06 Uhr < {{ mn }} · Nachladen {{ hh(360 - (tz * 60) | int) }}–05:30 bis Ziel {{ z06 }} °C · Nachtpause ab Raum ≥ {{ z06n }} | EIN Prognose 06 Uhr < {{ mn }} / < {{ z06 }} · AUS Raum ≥ {{ z06n }} | {{ lv_s }} | {{ ('Prognose 06 Uhr ' ~ p06 ~ ' °C · Raum ' ~ t ~ ' °C') if nacht else '' }} |\n| {{ '' if nacht else '▶️' }} | 06:00–{{ hh(nla) }} | Prognose-Steuerung 3 h{{ ' mit Weitblick 5 h (aussen < 5 °C)' if wbon else '' }} | EIN Prognose < {{ ein }} · AUS > {{ aus }} | {{ lv_s }} | {{ '' if nacht else (z(p < ein) ~ ' EIN · ' ~ z(p > aus and t >= mn + 0.1) ~ ' AUS (Prognose ' ~ p ~ ' °C)') }} |\n\n### 🛡️ Vorrang\n| Regel | Temperaturbereich | Live | Bedingung jetzt |\n|---|---|:-:|---|\n| 🆘 HmIP-Notregel | Raum < 21.8 | ✅ | {{ z(t < 21.8) }} Raum {{ t }} °C |\n| 🛡️ Sicherheit EIN | Raum < {{ sich }} | {{ lv_s }} | {{ z(t < sich) }} Raum {{ t }} °C |\n| 🪟 Lüften: Zustand halten (Hibiscus, Kräuter, Küche + {{ nlm | int }} min) | bis Raum < {{ (mn - 0.5) | round(1) }} | {{ lv_s }} | {{ z(lueften) }} {{ ('offen' if offen > 0 else 'Nachlauf ' ~ hm(m_lueft)) if lueften else 'zu' }} |\n| ⏱️ {{ 'Mindestlaufzeit ' ~ hm(mlz) if on else 'Mindestpause ' ~ hm(mp) }} | – | {{ lv_s }} | {{ z(dur >= (mlz if on else mp)) }} {{ 'läuft' if on else 'steht' }} seit {{ hm(dur) }} |\n| ☀️ Sonnensperre bis 13:00 | PV-Rest ≥ {{ sschw }} kWh und Raum ≥ {{ mn }} | {{ lv_s }} | {{ z(sperre and t >= mn) }} PV-Rest {{ pvrest }} kWh |\n| ✋ Hand-Pause 3 h nach Eingriff | – | {{ lv_s }} | {{ z(hand) }} {{ 'läuft' if hand else 'keine' }} |\n",
+     "type": "markdown"
+    }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Räume 24h",
+   "path": "fbh-raeume",
+   "icon": "mdi:chart-line",
+   "cards": [
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 24,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 420,
+      "margin": {
+       "t": 55,
+       "b": 141,
+       "l": 45,
+       "r": 10
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°"
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "xanchor": "left",
+       "y": -0.08,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Erdgeschoss – letzte 24 h",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.06,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur",
+       "name": "Küche",
+       "yaxis": "y",
+       "line": {
+        "color": "#ef4444",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur_2",
+       "name": "Wohnen 1",
+       "yaxis": "y",
+       "line": {
+        "color": "#f97316",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur_2",
+       "name": "Wohnen 2",
+       "yaxis": "y",
+       "line": {
+        "color": "#f59e0b",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7ecf_temperatur_3",
+       "name": "Wohnen 3",
+       "yaxis": "y",
+       "line": {
+        "color": "#eab308",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur",
+       "name": "Essen",
+       "yaxis": "y",
+       "line": {
+        "color": "#22c55e",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur_2",
+       "name": "Spielen",
+       "yaxis": "y",
+       "line": {
+        "color": "#06b6d4",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab56147d3_temperatur_3",
+       "name": "Gäste WC",
+       "yaxis": "y",
+       "line": {
+        "color": "#8b5cf6",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur",
+       "name": "Entrée",
+       "yaxis": "y",
+       "line": {
+        "color": "#ec4899",
+        "width": 1.4
+       }
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 24,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 400,
+      "margin": {
+       "t": 55,
+       "b": 119,
+       "l": 45,
+       "r": 10
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°"
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "xanchor": "left",
+       "y": -0.08,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Obergeschoss – letzte 24 h",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.06,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "sensor.shelly1_8caab561c0b7_temperatur_3",
+       "name": "Galerie",
+       "yaxis": "y",
+       "line": {
+        "color": "#64748b",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur",
+       "name": "Eltern",
+       "yaxis": "y",
+       "line": {
+        "color": "#dc2626",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur_2",
+       "name": "Dusche",
+       "yaxis": "y",
+       "line": {
+        "color": "#3b82f6",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur",
+       "name": "Yanik",
+       "yaxis": "y",
+       "line": {
+        "color": "#d97706",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur_2",
+       "name": "Bad",
+       "yaxis": "y",
+       "line": {
+        "color": "#a855f7",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.shelly1_8caab55d7177_temperatur_3",
+       "name": "Mael",
+       "yaxis": "y",
+       "line": {
+        "color": "#db2777",
+        "width": 1.4
+       }
+      }
+     ]
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 24,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 340,
+      "margin": {
+       "t": 55,
+       "b": 97,
+       "l": 45,
+       "r": 10
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°"
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "xanchor": "left",
+       "y": -0.08,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Untergeschoss – letzte 24 h",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.06,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 18,
+         "color": "#9e9e9e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "sensor.shelly1_c45bbe570c30_temperatur_3",
+       "name": "Hobby (Radiator)",
+       "yaxis": "y",
+       "line": {
+        "color": "#16a34a",
+        "width": 1.4
+       }
+      },
+      {
+       "entity": "sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur",
+       "name": "WaKü",
+       "yaxis": "y",
+       "line": {
+        "color": "#8b5cf6",
+        "width": 1.4
+       }
+      }
+     ]
+    },
+    {
+     "type": "markdown",
+     "content": "{%- set rows = [\n ['OG','Galerie',1.1,'galerie'], ['OG','Yanik',1.8,'yanik'], ['OG','Bad',1.0,'bad'], ['OG','Mael',1.9,'mael'], ['OG','Eltern',2.0,'eltern'], ['OG','Dusche',0.5,'dusche'],\n ['EG','Küche',1.0,'kueche'], ['EG','Wohnen 3',0.9,'wohnen3'], ['EG','Wohnen 2',1.1,'wohnen2'], ['EG','Essen',1.35,'essen'], ['EG','Spielen',1.2,'spielen'], ['EG','Gäste-WC',0.85,'gaestewc'], ['EG','Entrée',1.4,'entree'], ['EG','Wohnen 1',0.65,'wohnen1'],\n ['UG','Hobby (Radiator)',2.5,'hobby'], ['UG','Waschküche (Radiator)',0.0,'']\n] -%}\n{%- set rohr_total = 1195 -%}\n{%- set tot = rows | map(attribute=2) | sum -%}\n### 💧 Volumenstrom je Strang (Taco, l/min bei WP-Lauf)\n<sub>Abgelesen Sascha 03.12.2026 · Stand nach Taco Schritt 4 (Nr. 33) · Abw. = Strang relativ letzte Nacht (Shelly, Ziel ±5 %) · 🔵 zu kalt / 🟠 zu warm / 🟢 im Ziel</sub>\n\n| Etage | Strang | l/min | Anteil | Abw. letzte Nacht |\n|---|---|--:|--:|--:|\n{% for e in ['OG', 'EG', 'UG'] -%}\n{%- set er = rows | selectattr(0, 'eq', e) | list -%}\n{%- set es = er | map(attribute=2) | sum -%}\n{% for r in er -%}\n{%- set v = state_attr('sensor.fbh_strang_abweichung_relativ', 'l_' ~ r[3]) if r[3] else none -%}\n| {{ r[0] }} | {{ r[1] }} | {{ '%.2f' | format(r[2]) if r[2] > 0 else '0 (defekt, aus)' }} | {{ (r[2] / tot * 100) | round(1) }} % | {{ (('🔵 ' if v <= -5 else ('🟠 ' if v >= 5 else '🟢 ')) ~ ('%+.1f' | format(v)) ~ ' %') if v is number else '–' }} |\n{% endfor -%}\n| | *Zwischentotal {{ e }} ({{ er | count }} Stränge)* | *{{ '%.2f' | format(es) }}* | *{{ (es / tot * 100) | round(1) }} %* | |\n{% endfor -%}\n| | **Total alle Stränge ({{ rows | count }})** | **{{ '%.2f' | format(tot) }}** | **100 %** | |\n\n<sub>Rohrlänge FBH gesamt (Schätzung Sascha): {{ rohr_total }} m bei 14 FBH-Strängen → Ø {{ (rohr_total / 14) | round(0) | int }} m je Strang. FBH-Stränge zusammen {{ '%.2f' | format(tot - 2.5) }} l/min → Ø {{ ((tot - 2.5) / rohr_total * 100) | round(2) }} l/min je 100 m. Mit Längen je Strang liesse sich der Durchfluss pro Meter vergleichen.</sub>\n\n#### 📝 Änderungen Volumenstrom\n| Datum | Änderung |\n|---|---|\n| 03.12.2026 | Erstaufnahme aller Stränge (Stand nach Taco Schritt 4). Waschküche-Radiator defekt und ausgeschaltet, Reparatur geplant. Zwischentotal je Etage und Rohrlänge 1195 m ergänzt. |\n\n<sub>Neue Ablesungen meldet Sascha; Claude ersetzt die Werte oben und ergänzt eine Zeile unter «Änderungen».</sub>\n"
+    }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prognose",
+   "path": "fbh-lernphase",
+   "icon": "mdi:table-clock",
+   "cards": [
+    {
+     "type": "markdown",
+     "content": "{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set H = states('input_number.fbh_vorhalt_stunden') | float(3) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0.005) -%}\n{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(t - 10) -%}\n{%- set s = states('input_number.fbh_sonnenfaktor') | float(0) -%}\n{%- set pv = states('sensor.fbh_pv_prognose_vorhalt') | float(0) -%}\n{%- set p0 = 1 if is_state('switch.homematic_ip_fbh_pumpe_hk_ii', 'on') else 0 -%}\n{%- set a1 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 -%}\n{%- set a2 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 -%}\n{%- set a3 = states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100 -%}\n{%- set b1 = states('input_number.fbh_rohr_0_1_5h') | float(0) -%}{%- set b2 = states('input_number.fbh_rohr_1_5_3h') | float(0) -%}{%- set b3 = states('input_number.fbh_rohr_3_4_5h') | float(0) -%}\n{%- set kf = states('input_number.fbh_kaeltefaktor') | float(0) -%}\n{%- set kalt = [5 - ta, 0] | max -%}\n{%- set pj = states('input_number.fbh_pumpe_jetzt') | float(0) -%}\n{%- macro v(x) -%}{{ ('+' if x >= 0 else '−') ~ '%.2f' | format(x | abs) }} K{%- endmacro -%}\n### 🧮 Prognose in {{ H | round(0) }} h – Bausteine\n| Baustein | Grundlage | Beitrag |\n|---|---|---|\n| Raum jetzt | HmIP Innen | **{{ t }} °C** |\n| Auskühlung | k {{ k }} × (Raum − Aussen {{ ta | round(1) }} °C) × {{ H }} h | {{ v(- k * (t - ta) * H) }} |\n| Wärme im Estrich | Pumpe lief vor 0–1.5 h {{ (a1*100) | round(0) }} % × {{ b1 }} · 1.5–3 h {{ (a2*100) | round(0) }} % × {{ b2 }} · 3–4.5 h {{ (a3*100) | round(0) }} % × {{ b3 }} | {{ v(b1*a1 + b2*a2 + b3*a3) }} |\n| Kältezuschlag | Ø Laufanteil {{ ((a1+a2+a3+p0)/4*100) | round(0) }} % × (5 − Aussen) {{ kalt | round(1) }} K × {{ kf }} | {{ v((a1+a2+a3+p0)/4*kalt*kf) }} |\n| Pumpe jetzt | {{ 'EIN' if p0 else 'AUS' }} × {{ pj }} | {{ v(pj * p0) }} |\n| Sonne | {{ pv | round(2) }} kWh PV-Prognose (nächste {{ H | round(0) }} h) × {{ s }} | {{ v(s * pv) }} |\n| **Prognose 3 h** | Summe | **{{ states('sensor.wohnraum_prognose') }} °C** |\n| Weitblick 5 h | Prognose + {{ states('input_number.fbh_weitblick_pumpe') }} × (Pumpe jetzt − Anteil 3–4.5 h) | {{ states('sensor.wohnraum_prognose_weitblick') }} °C |\n| Prognose 06 Uhr | gleiche Bausteine ohne Pumpe, Korrektur {{ states('input_number.fbh_korrektur_06_uhr') }} K | {{ states('sensor.wohnraum_prognose_06_uhr') }} °C |\n\n<sub>Modell 29.11.2026, angepasst an 10 Tage 5-min-Daten (19.–29.11., 1700 Fälle ohne Lüften): Fehler nach 3 h ±0.12 K, ohne Verzerrung in allen Aussenbereichen (vorher ±0.24 K und im Mittel 0.15 K zu pessimistisch). Koeffizienten gelten für 3 h / 5 h.</sub>\n"
+    },
+    {
+     "type": "entities",
+     "title": "Steuerung & Parameter",
+     "show_header_toggle": false,
+     "entities": [
+      {
+       "entity": "input_boolean.fbh_smart_aktiv",
+       "name": "Smart LIVE (AUS = Beobachtung)"
+      },
+      {
+       "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+       "name": "FBH-Pumpe (HK II)"
+      },
+      {
+       "entity": "timer.fbh_hand_pause",
+       "name": "Hand-Pause"
+      },
+      {
+       "entity": "binary_sensor.fbh_lueften_aktiv",
+       "name": "Lüften aktiv (inkl. Nachlauf)"
+      },
+      {
+       "type": "section",
+       "label": "Zielband & Schwellen"
+      },
+      {
+       "entity": "input_number.fbh_raum_minimum",
+       "name": "Raum-Minimum"
+      },
+      {
+       "entity": "input_number.fbh_prognose_ein_unter",
+       "name": "Prognose-EIN (Zielband unten)"
+      },
+      {
+       "entity": "input_number.fbh_prognose_aus_ueber",
+       "name": "Prognose-AUS (Zielband oben)"
+      },
+      {
+       "entity": "input_number.fbh_mindestlaufzeit",
+       "name": "Mindestlaufzeit"
+      },
+      {
+       "entity": "input_number.fbh_mindestpause",
+       "name": "Mindestpause"
+      },
+      {
+       "entity": "input_number.fbh_sonnensperre_ab_kwh",
+       "name": "Sonnensperre ab PV-Rest"
+      },
+      {
+       "entity": "input_number.fbh_lueften_nachlauf",
+       "name": "Lüften Nachlauf"
+      },
+      {
+       "type": "section",
+       "label": "Modell"
+      },
+      {
+       "entity": "input_number.fbh_vorhalt_stunden",
+       "name": "Vorhalt H"
+      },
+      {
+       "entity": "input_number.fbh_auskuehlfaktor_k",
+       "name": "Auskühlfaktor k"
+      },
+      {
+       "entity": "input_number.fbh_sonnenfaktor",
+       "name": "Sonnenfaktor s"
+      },
+      {
+       "entity": "input_number.fbh_rohr_0_1_5h",
+       "name": "Estrich: Pumpe vor 0–1.5 h"
+      },
+      {
+       "entity": "input_number.fbh_rohr_1_5_3h",
+       "name": "Estrich: Pumpe vor 1.5–3 h"
+      },
+      {
+       "entity": "input_number.fbh_rohr_3_4_5h",
+       "name": "Estrich: Pumpe vor 3–4.5 h"
+      },
+      {
+       "entity": "input_number.fbh_pumpe_jetzt",
+       "name": "Pumpe jetzt"
+      },
+      {
+       "entity": "input_number.fbh_kaeltefaktor",
+       "name": "Kältezuschlag"
+      },
+      {
+       "entity": "input_number.fbh_weitblick_pumpe",
+       "name": "Weitblick: Pumpe"
+      },
+      {
+       "entity": "input_number.fbh_korrektur_06_uhr",
+       "name": "Korrektur Prognose 06 Uhr"
+      },
+      {
+       "type": "section",
+       "label": "Nachladen 06 Uhr"
+      },
+      {
+       "entity": "input_number.fbh_nachladen_ziel_06_uhr",
+       "name": "Nachladen: Ziel 06 Uhr"
+      },
+      {
+       "entity": "input_number.fbh_totzeit_stunden",
+       "name": "Totzeit FBH (Start = 06:00 − Totzeit)"
+      }
+     ]
+    },
+    {
+     "type": "markdown",
+     "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set th = states('sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set t = states('sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur') | float(0) -%}\n{%- set k = states('input_number.fbh_auskuehlfaktor_k') | float(0) -%}\n{%- set band = '> 10 °C' if ta > 10 else ('5–10 °C' if ta >= 5 else ('0–5 °C' if ta >= 0 else '< 0 °C')) -%}\n## 🌡️ Aktueller Aussenbereich: **{{ band }}**\nmet.no-Mittel 6 h **{{ ta }} °C** · HmIP Unterstand {{ th }} °C · Raum {{ t }} °C\n\n| Modell jetzt | Wert |\n|---|---|\n| Auskühlfaktor k | {{ k }} K/h/K |\n| Auskühlung ohne FBH (Modell) | {{ (k * (t - ta)) | round(2) }} K/h |\n| Wärme im Estrich (3 h) | {{ (states('input_number.fbh_rohr_0_1_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_0_1_5h') | float(0) / 100 + states('input_number.fbh_rohr_1_5_3h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_1_5_3h') | float(0) / 100 + states('input_number.fbh_rohr_3_4_5h') | float(0) * states('sensor.heizung_homematic_ip_fbh_pumpe_hk_ii_fbh_anteil_3_4_5h') | float(0) / 100) | round(2) }} K |\n| Vorhalt H | {{ states('input_number.fbh_vorhalt_stunden') }} h |\n| Modus | {{ '🟢 LIVE' if is_state('input_boolean.fbh_smart_aktiv','on') else '👁️ Beobachtung (HmIP schaltet)' }} |\n"
+    },
+    {
+     "type": "markdown",
+     "content": "{%- set ta = states('input_number.aussen_prognose_mittel_6h') | float(99) -%}\n{%- set akt = 0 if ta > 10 else (1 if ta >= 5 else (2 if ta >= 0 else 3)) -%}\n{%- set rows = [\n ['> 10 °C', 'nicht gemessen (seit 19.11. keine Nacht > 10 °C) → Modell 0.005', '~0.08–0.1 K/h', '2–3 h', '+0.1 K', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~13 kWh', '16./17.–18./19.11.'],\n ['5–10 °C', '0.0048 → Modell 0.005', '~0.1–0.12 K/h', '~4 h', '+0.1 K (Peak nach 1.7 h)', '–', 'Prognose 3 h (+ Weitblick 5 h bei < 5 °C)', '~19 kWh', '20./21.11.'],\n ['0–5 °C', '0.0049 → Modell 0.005', '~0.1–0.14 K/h', '4–5 h', '+0.1 K, 4–6 h ≥ 22.5 nach 2–7 h Lauf', '~±0 … +0.05 K/h', 'Weitblick 5 h', '18–27 kWh', '21./22.–25./26.11., Tag 27.11.'],\n ['< 0 °C', '0.0055 → Modell 0.005 + Kältezuschlag', '~0.09–0.12 K/h', '3.5–5 h', '+0.1–0.2 K; Takt 2 h EIN / 1 h AUS hält 22.5', '+0.03 … +0.1 K/h (Heizbeitrag 0.5 K / 3 h)', 'Weitblick 5 h + Heizbeitrag', '27.5–38.5 kWh · Verdichter ~73 % (Reserve)', '26./27., 27./28., 28./29.11.']\n] -%}\n### 📋 Prognosetabelle je Aussenbereich (Lernphase)\n<sub>Aussen = met.no-Mittel 6 h · Tag 06:00–21:30: EIN Prognose < 22.2, AUS > 22.5 · Nacht 21:30–06:00: Nachtpause ≥ 22.5, Ziel 06:00 22.5–22.6 · ▶ = aktueller Bereich · Stand 29.11.2026</sub>\n\n| | Aussen | k (K/h/K) | Auskühlung ohne FBH | Totzeit FBH | Nachwärme nach AUS | Netto bei Pumpe EIN | Vorhalt EIN | WP Nacht 18–11 | Messnächte |\n|:-:|---|---|---|---|---|---|---|---|---|\n{% for r in rows -%}\n| {{ '▶' if loop.index0 == akt else '' }} | {{ '**' ~ r[0] ~ '**' if loop.index0 == akt else r[0] }} | {{ r[1] }} | {{ r[2] }} | {{ r[3] }} | {{ r[4] }} | {{ r[5] }} | {{ r[6] }} | {{ r[7] }} | {{ r[8] }} |\n{% endfor %}\n<sub>< 0 °C, Nacht 28./29. (met.no −2.0 … −2.8 °C): WP-Verdichter 18–08 Uhr 10.3 von 14 h in Betrieb (73 %), dazu 3 FBH-Pausen à 1 h ohne Raumverlust → WP nicht an der Leistungsgrenze. Strom im Lauf 3.4–3.9 kW, Heizleistung geschätzt ~10–11 kW (AZ ~3), Ø Bedarf Heizung ~7 kW. Erkenntnis: bei Frost reicht ein Takt 2 h EIN / 1 h AUS, um 22.5 °C zu halten; k (Fit 29.11. mit Wärme im Estrich getrennt gerechnet): 0.0048–0.0055 in allen Bereichen → ein k = 0.005 für alle; die früheren Unterschiede je Bereich kamen von der Estrich-Wärme, nicht von der Gebäudehülle. Ein k je Bereich verbessert die Prognose nicht (±0.135 statt ±0.133 K).</sub>"
+    },
+    {
+     "type": "markdown",
+     "content": "### 🌙 Messprotokoll Nächte\n| Nacht | Aussen met.no / HmIP | Auskühlung ohne FBH | Nachwärme nach AUS | Totzeit | Prognosefehler 3 h | WP kWh (NT-Anteil) | Wärmeindex 18–08 (Laufzeit × Ø Spreizung) | Raum min. |\n|---|---|---|---|---|---|---|---|---|\n| 18./19.11. | – / 9.5–11.9 °C | – | +0.2 K nach 6.5 h Laufzeit | > 3 h | Smart zu tief (hätte ab 04:00 unnötig EIN) | 13.0 (91 %) | 46.9 K·h (8.7 h × 5.4 K) | 22.1 °C |\n| 20./21.11. | 6.0 / 8.2 °C | 0.1–0.12 K/h | +0.1 K (Peak nach 1.7 h), netto +0.3 K nach 3.5 h | ~4 h | −0.15 … −0.25 K (k 0.01) | 18.7 (83 %) | 50.0 K·h (8.3 h × 6.1 K) | 22.1 °C |\n| 21./22.11. (Sa/So) | 3.4–4.5 / 4.6–6.5 °C | ~0.1–0.14 K/h (17–21 Uhr) | +0.1 K nach 8.8 h Laufzeit (dann Sonne) | ~7 h (EIN 21:25 → Anstieg 04:28) | – (Beobachtung, HmIP schaltet) | 18.4 21–07 Uhr (100 %, Wochenende) | 56.7 K·h (9.2 h × 6.2 K) | 22.1 °C |\n| 22./23.11. | 3.1–3.9 / 5.0 °C | ~0.06 K/h (noch mit Nachwärme) | 22.5–22.6 bis 3.5 h, 7 h ≥ 22.3 nach 5 h Laufzeit | ~4 h | −0.08 … −0.26 K (zu pessimistisch) | 22.7 17–11 Uhr (58 %) | 54.1 K·h (8.0 h × 6.8 K) | 22.1 °C |\n| 23./24.11. LIVE | 1.5–2.3 / 2.7 °C | – (FBH lief) | +0.1 K (Peak 03:09), 4 h ≥ 22.5 nach 7.6 h Laufzeit | ~5 h (inkl. Lüften) | ±0 … −0.36 K | 26.9 18–08:30 Uhr (55 %) | 71.4 K·h (10.4 h × 6.9 K) | 21.9 °C |\n| 24./25.11. LIVE | ~3.6 / 2.2–2.9 °C | nicht messbar (Istwert 22.6 bis 23:55 eingefroren) | +0.1 K, ~6 h ≥ 22.5 nach 2 h Laufzeit | ~5 h (EIN 23:55 → Anstieg 05:05) | −0.10 … −0.14 K (zu optimistisch) | 21.9 18–08 Uhr (73 %) | 52.0 K·h (7.3 h × 7.2 K) | 22.1 °C |\n| 25./26.11. LIVE (Weitblick, Nachtladen) | 0.7–2.0 / 0.9–3.1 °C (Ø 2.7) | ~0.12 K/h tagsüber (08:46–12:13, ohne FBH) | +0.1 K (Peak 22.9 04:00–07:02), 6.4 h ≥ 22.6 nach 6.9 h Laufzeit | ~5 h (EIN 20:40 → Anstieg 01:51) | ±0 (05 Uhr) … −0.15 K (07–09 Uhr, zu optimistisch) | 20.6 18–11 Uhr (88 %) | 48.1 K·h (6.7 h × 7.2 K) | 22.6 °C nachts · ⚠️ Tag 26.11.: 21.9 °C (< 22.3 ab 10:59, Mittagsfenster ~17 kWh HT) |\n| 26./27.11. LIVE (Band halten) | ~−0.7 / Ø 1.0 °C | – (FBH lief) | 22.8–22.9 °C 03:48–10:56 (7 h > 22.7, Überschuss) | – | Heizbeitrag Modell −0.04, Ist +0.1 K/h | 29.3 18–11 Uhr (72 %) | 84.7 K·h (12.9 h × 6.6 K) | 22.2 °C (abends) · 06:00 22.9 |\n| 27./28.11. (Fr/Sa) | −1.5 … −2.3 / Ø 0.7 °C | ~0.09 K/h (22:48–02:16, Nachwärme klingt ab) | +0.2 K (22.7 nach 1.7 h), 5.2 h ≥ 22.6 nach 2.1 h Lauf | ~5 h (EIN 00:34 → Anstieg 05:44) | Weitblick −0.5 K zu pessimistisch (03:30) → Heizbeitrag 0.5 | 27.5 18–11 Uhr (80 %) | 74.8 K·h (10.9 h × 6.9 K) | 22.4 °C · 06:00 22.5 |\n| 28./29.11. (Sa/So, Vereinfachung + Heizbeitrag 0.5) | −2.0 … −2.8 / Ø −1.0, min −2.9 °C | ~0.12 K/h (16:07–17:50, in der Totzeit) | Takt 2 h EIN / 1 h AUS (23:54, 02:56) hält 22.5 °C 00:46–07:41 | ~3.5 h (EIN 16:07 → Anstieg 19:34) | Prognose 06 Uhr −0.13 K; Tag-Prognose 06:00 ohne Heizbeitrag −0.35 K → Lauf 06–08 unnötig | 38.5 18–11 Uhr (100 %, WE), davon WW 6.4 · Verdichter 73 % | 100.1 K·h (13.6 h × 7.4 K) | 22.2 °C (17:50) · 06:00 22.5 ✓ · ⚠️ Tag 29.11.: 23.2 °C (Sonne + Lauf 06–08) |\n| 29./30.11. (So/Mo, neue Prognose Estrich + Taco Schritt 3) | 2.7–4.1 (Nacht 3.7–4.0) / Ø 3.1, min 2.9 °C | ~0.15 K/h (16:00–19:30, Abbau Sonnenüberschuss vom Tag) | +0.1 K (22.7 ab 07:24, AUS 05:47 nach 9.9 h Lauf), dann Sonne | ~6.5 h (EIN 19:56 → Anstieg ~02:40), Raum fiel nach EIN noch 0.2 K | +0.2 … +0.25 K (21–23 Uhr, zu optimistisch), 03–05 Uhr −0.05 … −0.08 K · Prognose 06 Uhr bei laufender Pumpe −1.0 K (nicht aussagekräftig) | 27.2 18–11 Uhr (97 %), WW 1.6 (keine Ladung) | 75.2 K·h (10.6 h × 7.1 K) | ⚠️ 22.1 °C 23:15–02:41 (Sicherheit), 5.2 h < 22.3 · 06:00 22.6 ✓ |\n| 30.11./01.12. (Mo/Di, Taco Schritt 4, Lüften-Halten ab 22.4) | ~5.0 / Ø 4.9, min 4.4 °C | ≈ 0 K/h (02:29–04:30, Nachwärme hält 22.7) | Überladen: Nachtladen EIN 00:28 bei Raum 22.5 (Prognose 06 Uhr 22.13 < 22.3), 22.6 ab 01:10, AUS erst 02:29 (Mindestlaufzeit) bei 22.7; Nachladen 04:30–06:30 trotz Raum 22.7 (Prognose 06 Uhr 22.57 < 22.6); 22.7 bis 07:51 | nicht messbar (Lüften 19:42–19:53, Raum 21.5; Estrich warm) | Prognose 06 Uhr zu pessimistisch: 00:28 22.13 / 03:29 22.57, Ist 22.7 (−0.13 … −0.57 K, teils mit Pumpe) | 23.5 18–11 Uhr (68 %, HT 06–08), WW 2.8 (1 Ladung) | 74.7 K·h (12.1 h × 6.2 K) | 21.5 °C 19:56 (Lüften) · ab 22:09 ≥ 22.4 · ⚠️ 06:00 22.7 (Ziel neu 22.5) |\n| 01./02.12. (Di/Mi, Nachtlogik 22.5 °C) | Ø 1.8, min −0.7 °C (HmIP) | ~0.13 K/h (03:08–04:40, nach Nachwärme) | Nachtpause 23:40 bei 22.5 ✓ (Pumpe lief seit 15:02), Nachsteigen auf 22.6 bis 03:08 | ~5 h (EIN 04:40 → Anstieg ~09:30, mit Sonne) | Prognose 06 Uhr 00:40 22.22 / 04:36 22.31, Ist 22.3 (−0.08 … +0.01 K) | 35.6 18–11 Uhr (41 %, WP 04:45–10:16 fast durchgehend, 17.3 kWh nach 06:00), WW-Ladung morgens (oben 48 → 55 °C) | 67.7 K·h (9.3 h × 7.3 K) | 04:30 Raum 22.5 → Nachladen gesperrt, Nachtladen erst 04:40 · ⚠️ 06:00 22.3, 22.1 06:08–09:36 (Sicherheit) · Tag: Sonnensperre 09:36, 23.2 °C 10:28 |\n\n**Wärmeindex letzte Nacht (live): {{ states('sensor.fbh_warmeindex_nacht') }} K·h** · {{ state_attr('sensor.fbh_warmeindex_nacht','h1') }} h × Ø {{ state_attr('sensor.fbh_warmeindex_nacht','s1') }} K · aussen HmIP Ø {{ state_attr('sensor.fbh_warmeindex_nacht','a1') }} °C <sub>(Index = Summe Spreizung VL−RL HK-II × Zeit bei FBH aktiv; relativ, ∝ eingebrachter Wärme bei konstantem Durchfluss)</sub>\n\n<sub>Änderungen: 21.11. 18:31 k 0.01 → 0.008 · 22.11. k 0.006, Heizkurve HK1 0.62 / HK2 0.51 · 23.11. 16:15 Smart-Komfort LIVE · 24.11. 19:00 Mittagsfenster LIVE · 25.11. ~17:05 Weitblick 5 h (bei < 5 °C), Nachtladen ab 21:30 vor Werktag, Abkühltrend bei eingefrorenem Istwert, Morgen-AUS 05:30 · 25.11. 21:56 Taco Essen/Mael zu, Spielen auf · 25.11. 22:15 Wärmeindex-Sensor. · 26.11.: Befund Nacht-AUS 03:34 zu früh vor kaltem Tag, Mittagsfenster 12:00 zu spät (Totzeit ~5 h) – Vorschläge in HA_FBH_Bilanz. 28.11. 11:51 Heizbeitrag 0.5 + Weitblick mit Heizbeitrag · 28.11. 13:22 Vereinfachung (kein Vorladen, Nachtpause 22.5, Ziel 06:00 22.6, HT/NT egal) · 28.11. 16:05 WW 53 °C / Hysterese 7 K. · 29.11. 13:00 neue Prognose (Estrich-Wärme), k 0.005, Sonnensperre ab 06:00 · 29.11. 21:20 Taco Schritt 3 (auf Spielen/Hobby, zu Essen/Yanik/Bad/Mael/Entrée) · 30.11. 15:55 Taco Schritt 4 (auf Spielen, zu Essen/Mael/Yanik/Bad) · 30.11. 15:57 Lüften-Halten nur noch ab Raum 22.4 °C (vorher 21.8) · 30.11. 15:58 Neuladen-Schutz Entscheid (15:57 Pumpe ungewollt AUS) · 01.12. 11:43 Nachtlogik 22.5 °C (Nachtpause bei Raum ≥ 22.5 vor Mindestlaufzeit, Nachtladen/Nachladen nur bei Raum < 22.5). Nächste Ausbauschritte nach der Lernphase: Parameter je Bereich automatisch, lernende Korrektur.</sub>"
+    },
+    {
+     "type": "custom:plotly-graph",
+     "hours_to_show": 18,
+     "refresh_interval": 300,
+     "layout": {
+      "height": 380,
+      "margin": {
+       "t": 60,
+       "b": 80,
+       "l": 45,
+       "r": 45
+      },
+      "paper_bgcolor": "rgba(0,0,0,0)",
+      "plot_bgcolor": "rgba(0,0,0,0)",
+      "font": {
+       "color": "#9e9e9e",
+       "size": 11
+      },
+      "xaxis": {
+       "showgrid": false,
+       "color": "#9e9e9e",
+       "tickformat": "%H:%M"
+      },
+      "yaxis": {
+       "showgrid": true,
+       "gridcolor": "#2a2a2a",
+       "color": "#9e9e9e",
+       "ticksuffix": "°",
+       "title": {
+        "text": "Raum"
+       }
+      },
+      "yaxis2": {
+       "overlaying": "y",
+       "side": "right",
+       "color": "#9e9e9e",
+       "ticksuffix": "°",
+       "showgrid": false,
+       "title": {
+        "text": "Aussen"
+       }
+      },
+      "yaxis3": {
+       "overlaying": "y",
+       "visible": false,
+       "range": [
+        0,
+        1
+       ],
+       "fixedrange": true
+      },
+      "showlegend": true,
+      "legend": {
+       "orientation": "h",
+       "x": 0,
+       "y": -0.12,
+       "yanchor": "top",
+       "font": {
+        "size": 10
+       }
+      },
+      "annotations": [
+       {
+        "text": "Nacht: Raum, Aussen (met.no / HmIP) und FBH-Laufzeit",
+        "xref": "paper",
+        "yref": "paper",
+        "x": 0,
+        "y": 1.06,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false,
+        "font": {
+         "size": 16,
+         "color": "#9e9e9e"
+        }
+       }
+      ]
+     },
+     "entities": [
+      {
+       "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+       "name": "FBH-Pumpe EIN",
+       "yaxis": "y3",
+       "fill": "tozeroy",
+       "fillcolor": "rgba(34,197,94,0.10)",
+       "line": {
+        "color": "rgba(34,197,94,0.3)",
+        "width": 0.5,
+        "shape": "hv"
+       },
+       "filters": [
+        {
+         "map_y": "y === \"on\" ? 1 : 0"
+        }
+       ]
+      },
+      {
+       "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
+       "name": "Raum Ist",
+       "yaxis": "y",
+       "line": {
+        "color": "#ffffff",
+        "width": 2.5,
+        "shape": "hv"
+       }
+      },
+      {
+       "entity": "input_number.fbh_raum_minimum",
+       "name": "Raum Minimum",
+       "yaxis": "y",
+       "line": {
+        "color": "#ef4444",
+        "width": 1,
+        "dash": "dash",
+        "shape": "hv"
+       },
+       "extend_to": "now"
+      },
+      {
+       "entity": "input_number.aussen_prognose_mittel_6h",
+       "name": "Aussen met.no 6 h",
+       "yaxis": "y2",
+       "line": {
+        "color": "#3b82f6",
+        "width": 1.5,
+        "shape": "hv"
+       }
+      },
+      {
+       "entity": "sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur",
+       "name": "Aussen HmIP",
+       "yaxis": "y2",
+       "line": {
+        "color": "#06b6d4",
+        "width": 1,
+        "dash": "dot"
+       }
+      }
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
   }
+ ]
 }

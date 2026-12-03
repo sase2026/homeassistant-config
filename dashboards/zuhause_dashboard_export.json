@@ -137,18 +137,17 @@
       {
        "type": "custom:mushroom-template-card",
        "primary": "Rauch",
-       "secondary": "{{ 'ALARM' if is_state('binary_sensor.homematic_ip_rauchwarnmelder_rauch','on') else 'OK' }}",
-       "icon": "mdi:smoke-detector",
-       "icon_color": "{{ 'red' if is_state('binary_sensor.homematic_ip_rauchwarnmelder_rauch','on') else 'green' }}",
+       "secondary": "{% set a = [] %}{% if is_state('binary_sensor.homematic_ip_rauchwarnmelder_rauch','on') %}{% set a = a + ['Galerie'] %}{% endif %}{% if is_state('binary_sensor.rauchmelder_heizungsraum_rauch','on') %}{% set a = a + ['Heizung'] %}{% endif %}{{ 'ALARM ' ~ a | join(', ') if a else 'OK (2 Melder)' }}",
+       "icon": "{{ 'mdi:fire-alert' if is_state('binary_sensor.homematic_ip_rauchwarnmelder_rauch','on') or is_state('binary_sensor.rauchmelder_heizungsraum_rauch','on') else 'mdi:smoke-detector' }}",
+       "icon_color": "{{ 'red' if is_state('binary_sensor.homematic_ip_rauchwarnmelder_rauch','on') or is_state('binary_sensor.rauchmelder_heizungsraum_rauch','on') else 'green' }}",
        "layout": "vertical",
        "fill_container": true,
        "grid_options": {
         "columns": 4
        },
-       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
        "tap_action": {
-        "action": "more-info",
-        "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch"
+        "action": "navigate",
+        "navigation_path": "/alarme-a/alarme"
        }
       },
       {
@@ -1065,6 +1064,48 @@
       }
      ]
     }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
    ]
   },
   {
@@ -1896,6 +1937,48 @@
       }
      ]
     }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
    ]
   },
   {
@@ -2147,6 +2230,48 @@
       }
      ]
     }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
    ]
   },
   {
@@ -2286,6 +2411,19 @@
         "columns": 6
        },
        "color": "blue",
+       "state_content": [
+        "state",
+        "last_changed"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "name": "Rauchmelder",
+       "grid_options": {
+        "columns": 6
+       },
+       "color": "red",
        "state_content": [
         "state",
         "last_changed"
@@ -2627,6 +2765,48 @@
         "columns": 6
        },
        "color": "teal"
+      }
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
       }
      ]
     }

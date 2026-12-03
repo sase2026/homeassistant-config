@@ -1,34 +1,81 @@
 {
-  "version": 1,
-  "minor_version": 1,
-  "key": "lovelace.familie_a",
-  "data": {
-    "config": {
-      "views": [
-        {
-          "max_columns": 3,
-          "path": "familie",
-          "sections": [
-            {
-              "cards": [
-                {
-                  "heading": "Familie",
-                  "icon": "mdi:account-group",
-                  "type": "heading"
-                },
-                {
-                  "content": "Hier kommen bald Garagentore, «Ich bin's», Abfall und Infos.",
-                  "text_only": true,
-                  "type": "markdown"
-                }
-              ],
-              "type": "grid"
-            }
-          ],
-          "title": "Familie",
-          "type": "sections"
-        }
-      ]
+ "views": [
+  {
+   "max_columns": 3,
+   "path": "familie",
+   "sections": [
+    {
+     "cards": [
+      {
+       "heading": "Familie",
+       "icon": "mdi:account-group",
+       "type": "heading"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "name": "Rauchmelder Galerie",
+       "icon": "mdi:smoke-detector",
+       "color": "red",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "name": "Rauchmelder Heizung",
+       "icon": "mdi:smoke-detector",
+       "color": "red",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "content": "Hier kommen bald Garagentore, «Ich bin's», Abfall und Infos.",
+       "text_only": true,
+       "type": "markdown"
+      }
+     ],
+     "type": "grid"
     }
+   ],
+   "title": "Familie",
+   "type": "sections",
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
   }
+ ]
 }

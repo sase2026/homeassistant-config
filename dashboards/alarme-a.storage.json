@@ -1,1765 +1,2001 @@
 {
-  "version": 1,
-  "minor_version": 1,
-  "key": "lovelace.alarme_a",
-  "data": {
-    "config": {
-      "views": [
-        {
-          "badges": [
-            {
-              "entity": "binary_sensor.alarme_kritisch",
-              "name": "Kritisch",
-              "show_name": true,
-              "type": "entity"
-            },
-            {
-              "entity": "binary_sensor.warnungen",
-              "name": "Warnungen",
-              "show_name": true,
-              "type": "entity"
-            }
-          ],
-          "max_columns": 3,
-          "path": "alarme",
-          "sections": [
-            {
-              "cards": [
-                {
-                  "badges": [
-                    {
-                      "entity": "binary_sensor.alarme_kritisch",
-                      "type": "entity"
-                    }
-                  ],
-                  "heading": "Kritisch – Push aufs Handy",
-                  "icon": "mdi:alarm-light-outline",
-                  "type": "heading"
-                },
-                {
-                  "entity": "binary_sensor.alarm_wp_heizt_nicht",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "WP heizt nicht",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.alarm_wohnraum_zu_kalt",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Wohnraum < 21.8 °C",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.alarm_warmwasser_zu_kalt",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Warmwasser < 40 °C",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.alarm_fuhler_ausgefallen",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Fühler ausgefallen",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.alarm_heizstab_ohne_pv",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Heizstab ohne PV",
-                  "type": "tile"
-                },
-                {
-                  "content": "<sub>**WP heizt nicht:** FBH-Pumpe EIN, Verdichter AUS und Speicher bei VL < 28 °C, 90 min lang · **Wohnraum:** Innenfühler < 21.8 °C, 15 min (vor der HmIP-Notregel) · **Warmwasser:** Speicher WW < 40 °C, 30 min · **Fühler:** einer der 8 Regelfühler (Speicher WW / bei VL / bei RL, VL/RL HK-II, HmIP innen/aussen, WP-Leistung) seit 30 min ohne Meldung oder nicht erreichbar · **Heizstab:** EIN bei > 500 W Netzbezug, 10 min. Bei Auftreten und bei Entwarnung kommt je eine Push-Meldung.</sub>",
-                  "type": "markdown"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "badges": [
-                    {
-                      "entity": "binary_sensor.warnungen",
-                      "type": "entity"
-                    }
-                  ],
-                  "heading": "Warnungen – nur hier",
-                  "icon": "mdi:alert-outline",
-                  "type": "heading"
-                },
-                {
-                  "entity": "binary_sensor.warnung_wp_taktet",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "WP taktet",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.wp_kurztakte_heute",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "name": "Kurztakte heute",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.wp_starts_heute",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "name": "Starts heute",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.wp_starts_letzte_stunde_gefiltert",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "name": "Starts 1 h",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.warnung_hmip_batterie_schwach",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "HmIP-Batterie schwach",
-                  "type": "tile"
-                },
-                {
-                  "type": "tile",
-                  "entity": "binary_sensor.warnung_hmip_sabotage",
-                  "name": "HmIP-Sabotage",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "entity": "binary_sensor.warnung_sd_karte_voll",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "SD-Karte > 80 %",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.sd_karte_belegt",
-                  "features": [
-                    {
-                      "max": 100,
-                      "min": 0,
-                      "type": "bar-gauge"
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "SD belegt",
-                  "type": "tile"
-                },
-                {
-                  "content": "<sub>**Takten:** ≥ 3 Kurztakte (< {{ states('input_number.wp_kurztakt_grenze') | int(20) }} min) heute, mehr als 3 Starts in der letzten Stunde oder ab 4 Starts Ø Laufzeit < 20 min · **HmIP-Batterie:** einer der 15 Homematic-Sensoren meldet «Batterie schwach» (Antippen zeigt welcher) · **SD-Karte:** {{ states('sensor.home_assistant_host_disk_used') }} von {{ states('sensor.home_assistant_host_disk_total') }} GB belegt.</sub>",
-                  "type": "markdown"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "heading": "Messwerte zur Kontrolle",
-                  "icon": "mdi:gauge",
-                  "type": "heading"
-                },
-                {
-                  "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Wohnraum",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Aussen",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Speicher WW",
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Speicher bei VL",
-                  "type": "tile"
-                },
-                {
-                  "entity": "binary_sensor.wp_verdichter_lauft",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Verdichter",
-                  "type": "tile"
-                },
-                {
-                  "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "FBH-Pumpe",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "type": "tile"
-                },
-                {
-                  "entity": "sensor.heizung_verbrauch_w",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "WP-Leistung",
-                  "type": "tile"
-                },
-                {
-                  "entity": "switch.haus_verbauch",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "name": "Heizstab",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "type": "tile"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Bad-LED (Boiler-Schalter OG)",
-                  "icon": "mdi:led-on"
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.bad_led_sabotage_anzeige",
-                  "name": "Sabotage-Anzeige (beide LEDs rot blinkend)",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.bad_led_ww_ampel",
-                  "name": "WW-Ampel (obere LED)",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.bad_led_offen_anzeige",
-                  "name": "Offen-Anzeige (untere LED blau)",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "binary_sensor.fenster_turen_tore_offen",
-                  "name": "Fenster / Türen / Tore offen",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_select.ww_ampel_stufe",
-                  "name": "Ampel-Stufe",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
-                  "name": "Speicher WW",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Obere LED (WW):** 🔴 ab 48 °C heiss, auch Baden · 🟡 45–47 °C gut · 🟣 41–44 °C reicht zum Duschen. Abwärts wechselt die Farbe erst 0.5 °C unter der Grenze (kein Flackern). **Untere LED:** 🔵 solange ein Fenster, eine Türe oder ein Garagentor offen ist (10 HmIP-Kontakte). Beide 06–22 Uhr 10 %, nachts 5 %. **Sabotage** an einem HmIP-Kontakt hat Vorrang: beide LEDs rot blinkend, bis HmIP die Sabotage zurücksetzt.</sub>"
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Abfall – Vorabend",
-                  "icon": "mdi:trash-can-outline"
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_button.abfall_quittieren",
-                  "name": "Abfall bereitgestellt – quittieren",
-                  "icon": "mdi:check-circle-outline",
-                  "color": "yellow",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_button.press",
-                    "target": {
-                      "entity_id": "input_button.abfall_quittieren"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.abfall_erinnerung_offen",
-                  "name": "Erinnerung offen",
-                  "color": "yellow",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_text.abfall_morgen",
-                  "name": "Morgen",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "calendar.abfall_lupsingen",
-                  "name": "Kalender Abfall Lupsingen",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.abfall_vorabend_erinnerung",
-                  "name": "Erinnerung aktiv",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Ablauf:** Um 16:00 prüft HA den Kalender für morgen (Hauskehricht, Karton/Altpapier, Grünabfall). Gibt es eine Abfuhr, leuchtet die Küchenlampe gelb und um 18:00 kommt eine Push-Meldung an beide Handys. Ende um 22:00 oder sobald quittiert ist – hier mit dem Knopf oder in der Push-Meldung mit «Erledigt».</sub>"
-                }
-              ]
-            },
-            {
-              "cards": [
-                {
-                  "heading": "Verlauf Alarme & Warnungen (7 Tage)",
-                  "icon": "mdi:history",
-                  "type": "heading"
-                },
-                {
-                  "grid_options": {
-                    "columns": "full",
-                    "rows": 6
-                  },
-                  "hours_to_show": 168,
-                  "target": {
-                    "entity_id": [
-                      "binary_sensor.alarm_wp_heizt_nicht",
-                      "binary_sensor.alarm_wohnraum_zu_kalt",
-                      "binary_sensor.alarm_warmwasser_zu_kalt",
-                      "binary_sensor.alarm_fuhler_ausgefallen",
-                      "binary_sensor.alarm_heizstab_ohne_pv",
-                      "binary_sensor.warnung_wp_taktet",
-                      "binary_sensor.warnung_hmip_batterie_schwach",
-                      "binary_sensor.warnung_sd_karte_voll",
-                      "binary_sensor.warnung_hmip_sabotage"
-                    ]
-                  },
-                  "type": "logbook"
-                }
-              ],
-              "column_span": 2,
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "heading": "Push-Meldungen",
-                  "icon": "mdi:cellphone-message",
-                  "type": "heading"
-                },
-                {
-                  "entity": "automation.alarm_kritisch_aufs_handy",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "Kritische Alarme aufs Handy",
-                  "type": "tile"
-                },
-                {
-                  "entity": "automation.boiler_tagesbericht",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "Tagesabschluss inkl. WP-Takte & kWh",
-                  "type": "tile"
-                },
-                {
-                  "entity": "input_datetime.tagesabschluss_push_zeit",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "name": "Push-Zeit Tagesabschluss",
-                  "type": "tile"
-                }
-              ],
-              "type": "grid"
-            }
-          ],
-          "title": "Alarme",
-          "type": "sections"
-        },
-        {
-          "icon": "mdi:message-badge-outline",
-          "max_columns": 3,
-          "path": "meldungen",
-          "sections": [
-            {
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Türen & Tore",
-                  "icon": "mdi:garage-variant"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.tore_haustur_push_bei_offnen_schliessen",
-                  "name": "🚗🚪 Geöffnet / geschlossen",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Garagentor Auto, Garagentor Werkraum und Haustür. **Meldet:** jedes Öffnen und Schliessen mit Uhrzeit, z. B. «Garagentor Auto wurde um 10:05 Uhr geöffnet».</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.tor_offen_erinnerung",
-                  "name": "⏱️ Tor 15 min offen",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** dieselben drei Kontakte. **Meldet:** wenn ein Tor oder die Haustür 15 Minuten ununterbrochen offen ist. (Die 22:00-Info kommt neu aus der Alarm-Freigabe, inkl. Fenster.)</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.bewegung_nachts_garage_haustur",
-                  "name": "👣 Bewegung nachts (22–06 Uhr)",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Bewegungsmelder Garage und Haustüre. **Meldet:** Bewegung zwischen 22:00 und 06:00 Uhr. Danach 10 Minuten Ruhe, damit nicht jede Bewegung eine Meldung auslöst.</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.ture_offen_bei_kalte",
-                  "name": "🥶 Türe 20 min offen bei < 12 °C",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Türkontakte Terrasse/Spielzimmer, Cheminée, Hibiscus, Kräuter, Küche, Kellertreppe, Gäste-WC und die Aussentemperatur. **Meldet:** wenn eine Türe 20 Minuten offen ist und es aussen kälter als 12 °C ist (Wärmeverlust, WP läuft unnötig).</sub>"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Boiler & Energie",
-                  "icon": "mdi:water-boiler"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.boiler_benachrichtigung_gestartet",
-                  "name": "☀️ Boiler gestartet",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Boiler-Heizstab (Shelly). **Meldet:** wenn er einschaltet und genug PV-Überschuss da ist, mit Saldierung und WW-Oben-Temperatur. Schaltet nichts.</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.boiler_gestoppt_meldung",
-                  "name": "🛢️ Boiler gestoppt",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Boiler-Heizstab. **Meldet:** wenn er ausschaltet, mit Grund (zu wenig PV, Maximaltemperatur, Netzbezug-Schutz oder manuell), Saldierung und WW-Oben. Schaltet nichts – die Boiler-Steuerung läuft unabhängig davon weiter.</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.boiler_monatsbericht",
-                  "name": "📅 Boiler-Monatsbericht",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** Monatszähler Boiler. **Meldet:** am letzten Tag des Monats um 23:56 die mit PV-Überschuss geladenen kWh und die Ladezeit.</sub>"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Alarme & Berichte",
-                  "icon": "mdi:bell-ring-outline"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.alarm_kritisch_aufs_handy",
-                  "name": "🚨 Kritische Alarme",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** WP heizt nicht, Wohnraum < 21.8 °C, Warmwasser < 40 °C, Fühler ausgefallen, Heizstab ohne PV (Details im Register Alarme). **Meldet:** zeitkritische Push bei Auftreten und eine Entwarnung, wenn der Alarm wieder weg ist. Antippen öffnet das Register Alarme.</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "automation.boiler_tagesbericht",
-                  "name": "📊 Tagesabschluss",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>**Überwacht:** PV, Einspeisung, Netzbezug, Haus & WP, Autarkie, Boiler, Solcast-Prognose, WP-Takte und Laufzeit. **Meldet:** einmal täglich zur eingestellten Zeit die Tageswerte plus aktive Warnungen.</sub>"
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_datetime.tagesabschluss_push_zeit",
-                  "name": "Push-Zeit Tagesabschluss",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.push_beide_handys",
-                  "name": "📲 Testmeldung an beide Handys",
-                  "icon": "mdi:cellphone-message",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.push_beide_handys",
-                    "data": {
-                      "titel": "📲 Testmeldung",
-                      "text": "Push-Test aus dem Dashboard – kommt an beiden Handys an."
-                    }
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>Wer welche Meldung bekommt, steht in der Push-Zuweisung im Register **Verwaltung**. Der Schalter bei jeder Meldung schaltet die Meldung für alle ein/aus. Die Testmeldung hier geht an Saschas zwei iPhones.</sub>"
-                }
-              ],
-              "type": "grid"
-            },
-            {
-              "cards": [
-                {
-                  "heading": "Verlauf Türen, Tore & Bewegung (48 h)",
-                  "icon": "mdi:history",
-                  "type": "heading"
-                },
-                {
-                  "grid_options": {
-                    "columns": "full",
-                    "rows": 6
-                  },
-                  "hours_to_show": 48,
-                  "target": {
-                    "entity_id": [
-                      "binary_sensor.homematic_ip_garagentor_auto_tur",
-                      "binary_sensor.homematic_ip_garagentor_werkraum_tur",
-                      "binary_sensor.homematic_ip_eingangsture_tur",
-                      "binary_sensor.homematic_ip_bewegungsmelder_garage_bewegung",
-                      "binary_sensor.homematic_ip_bewegungsmelder_hausture_bewegung",
-                      "binary_sensor.homematic_ip_turkontakt_spielzimmer_terrasse_tur",
-                      "binary_sensor.homematic_ip_turkontakt_cheminee_tur",
-                      "binary_sensor.homematic_ip_turkontakt_hibiscus_tur",
-                      "binary_sensor.homematic_ip_turkontakt_krauter_tur",
-                      "binary_sensor.homematic_ip_fensterkontakt_kuche_tur",
-                      "binary_sensor.homematic_ip_fensterkontakt_kellertreppe_tur",
-                      "binary_sensor.homematic_ip_fensterkontakt_gaste_wc_tur"
-                    ]
-                  },
-                  "type": "logbook"
-                }
-              ],
-              "column_span": 3,
-              "type": "grid"
-            }
-          ],
-          "title": "Meldungen",
-          "type": "sections"
-        },
-        {
-          "title": "Verwaltung",
-          "path": "verwaltung",
-          "icon": "mdi:cellphone-cog",
-          "type": "sections",
-          "max_columns": 3,
-          "sections": [
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Angemeldete Handys",
-                  "icon": "mdi:cellphone-link"
-                },
-                {
-                  "type": "tile",
-                  "entity": "person.rasppi5",
-                  "name": "Sascha",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "person.mael",
-                  "name": "Mael",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "device_tracker.iphone_12_sse",
-                  "name": "iPhone 12 Sascha",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "device_tracker.iphone17_sse",
-                  "name": "iPhone 17 Sascha",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "device_tracker.iphone_8_mael",
-                  "name": "iPhone 8+ Mael",
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "button",
-                  "name": "Test iPhone 12 Sascha",
-                  "icon": "mdi:message-badge-outline",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "notify.mobile_app_iphone_12_sse",
-                    "data": {
-                      "title": "📲 Testmeldung",
-                      "message": "Push-Test an iPhone 12 Sascha aus dem Dashboard."
-                    },
-                    "confirmation": {
-                      "text": "Testmeldung an iPhone 12 Sascha senden?"
-                    }
-                  }
-                },
-                {
-                  "type": "button",
-                  "name": "Test iPhone 17 Sascha",
-                  "icon": "mdi:message-badge-outline",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "notify.mobile_app_iphone17_sse",
-                    "data": {
-                      "title": "📲 Testmeldung",
-                      "message": "Push-Test an iPhone 17 Sascha aus dem Dashboard."
-                    },
-                    "confirmation": {
-                      "text": "Testmeldung an iPhone 17 Sascha senden?"
-                    }
-                  }
-                },
-                {
-                  "type": "button",
-                  "name": "Test iPhone 8+ Mael",
-                  "icon": "mdi:message-badge-outline",
-                  "grid_options": {
-                    "columns": 4
-                  },
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "notify.mobile_app_iphone_8_mael",
-                    "data": {
-                      "title": "📲 Testmeldung",
-                      "message": "Push-Test an iPhone 8+ Mael aus dem Dashboard."
-                    },
-                    "confirmation": {
-                      "text": "Testmeldung an iPhone 8+ Mael senden?"
-                    }
-                  }
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>Ein Handy erscheint hier, sobald die Companion App mit einem HA-Benutzer angemeldet und unter Einstellungen → Personen zugeordnet ist. Für ein neues Handy braucht die Matrix eine neue Spalte.</sub>"
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "column_span": 2,
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Push-Zuweisung",
-                  "icon": "mdi:table-check"
-                },
-                {
-                  "type": "markdown",
-                  "text_only": true,
-                  "content": "<sub>Antippen schaltet die Meldung für dieses Handy ein (farbig) oder aus (grau). **Aktiv:** Alle 13 Meldungen laufen über «Push nach Matrix» und gehen nur an die angehakten Handys. Wirkt sofort, ohne Neustart.</sub>"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "Meldung",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "iPhone 12 Sascha",
-                      "icon": "mdi:cellphone",
-                      "icon_height": "24px",
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "iPhone 17 Sascha",
-                      "icon": "mdi:cellphone",
-                      "icon_height": "24px",
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "iPhone 8+ Mael",
-                      "icon": "mdi:cellphone",
-                      "icon_height": "24px",
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Einbruchalarm Tore & Haustür",
-                  "icon": "mdi:shield-home",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "«Ich bin's», Freigabe, 22:00-/23:55-Info",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_freigabe_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_freigabe_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_freigabe_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Einbruch (scharf)",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_einbruch_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_einbruch_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_einbruch_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Wieder scharf",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_wiederscharf_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_wiederscharf_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_wiederscharf_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Türen & Tore",
-                  "icon": "mdi:garage-variant",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "Geöffnet / geschlossen",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tore_auf_zu_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tore_auf_zu_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tore_auf_zu_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Tor 15 min offen",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tor_offen_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tor_offen_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tor_offen_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Bewegung nachts",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_bewegung_nachts_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_bewegung_nachts_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_bewegung_nachts_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Türe offen bei Kälte",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tuere_kaelte_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tuere_kaelte_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tuere_kaelte_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Heizung",
-                  "icon": "mdi:heat-pump",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "Kritische Alarme WP / WW / Fühler",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_kritisch_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_kritisch_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_alarm_kritisch_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Boiler & Energie",
-                  "icon": "mdi:water-boiler",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "Boiler gestartet",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_start_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_start_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_start_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Boiler gestoppt",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_stopp_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_stopp_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_stopp_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Tagesabschluss",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tagesabschluss_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tagesabschluss_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_tagesabschluss_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "name": "Boiler-Monatsbericht",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_monat_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_monat_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_boiler_monat_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Haushalt",
-                  "icon": "mdi:trash-can-outline",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "grid",
-                  "columns": 4,
-                  "square": false,
-                  "cards": [
-                    {
-                      "type": "button",
-                      "name": "Abfall – Vorabend",
-                      "show_icon": false,
-                      "show_name": true,
-                      "tap_action": {
-                        "action": "none"
-                      },
-                      "hold_action": {
-                        "action": "none"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_abfall_iphone12",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_abfall_iphone17",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    },
-                    {
-                      "type": "button",
-                      "entity": "input_boolean.push_abfall_mael",
-                      "show_name": false,
-                      "show_icon": true,
-                      "show_state": false,
-                      "state_color": true,
-                      "icon_height": "28px",
-                      "tap_action": {
-                        "action": "toggle"
-                      },
-                      "hold_action": {
-                        "action": "more-info"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
+ "views": [
+  {
+   "badges": [
+    {
+     "entity": "binary_sensor.alarme_kritisch",
+     "name": "Kritisch",
+     "show_name": true,
+     "type": "entity"
+    },
+    {
+     "entity": "binary_sensor.warnungen",
+     "name": "Warnungen",
+     "show_name": true,
+     "type": "entity"
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
     }
+   ],
+   "max_columns": 3,
+   "path": "alarme",
+   "sections": [
+    {
+     "cards": [
+      {
+       "badges": [
+        {
+         "entity": "binary_sensor.alarme_kritisch",
+         "type": "entity"
+        }
+       ],
+       "heading": "Kritisch – Push aufs Handy",
+       "icon": "mdi:alarm-light-outline",
+       "type": "heading"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "name": "🔥 Rauch Heizungsraum",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.rauchmelder_heizungsraum_batterie",
+       "name": "Rauchmelder Batterie",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "name": "🔥 Rauch Galerie (OG)",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_batteriestand",
+       "name": "Rauchmelder Galerie Batterie",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "entity": "binary_sensor.alarm_wp_heizt_nicht",
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "WP heizt nicht",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.alarm_wohnraum_zu_kalt",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Wohnraum < 21.8 °C",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.alarm_warmwasser_zu_kalt",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Warmwasser < 40 °C",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.alarm_fuhler_ausgefallen",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Fühler ausgefallen",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.alarm_heizstab_ohne_pv",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Heizstab ohne PV",
+       "type": "tile"
+      },
+      {
+       "content": "<sub>**Rauch Heizungsraum:** Shelly Plus Smoke meldet Rauch → sofort kritische Push mit Ton (auch bei «Nicht stören») · **WP heizt nicht:** FBH-Pumpe EIN, Verdichter AUS und Speicher bei VL < 28 °C, 90 min lang · **Wohnraum:** Innenfühler < 21.8 °C, 15 min (vor der HmIP-Notregel) · **Warmwasser:** Speicher WW < 40 °C, 30 min · **Fühler:** einer der 8 Regelfühler (Speicher WW / bei VL / bei RL, VL/RL HK-II, HmIP innen/aussen, WP-Leistung) seit 30 min (HmIP-Fühler: 3 h, melden nur bei Änderung) ohne Meldung oder nicht erreichbar · **Heizstab:** EIN bei > 500 W Netzbezug, 10 min. Bei Auftreten und bei Entwarnung kommt je eine Push-Meldung.</sub>",
+       "type": "markdown"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "badges": [
+        {
+         "entity": "binary_sensor.warnungen",
+         "type": "entity"
+        }
+       ],
+       "heading": "Warnungen – nur hier",
+       "icon": "mdi:alert-outline",
+       "type": "heading"
+      },
+      {
+       "entity": "binary_sensor.warnung_wp_taktet",
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "WP taktet",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.wp_kurztakte_heute",
+       "grid_options": {
+        "columns": 4
+       },
+       "name": "Kurztakte heute",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.wp_starts_heute",
+       "grid_options": {
+        "columns": 4
+       },
+       "name": "Starts heute",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.wp_starts_letzte_stunde_gefiltert",
+       "grid_options": {
+        "columns": 4
+       },
+       "name": "Starts 1 h",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.warnung_hmip_batterie_schwach",
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "HmIP-Batterie schwach",
+       "type": "tile"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.warnung_hmip_sabotage",
+       "name": "HmIP-Sabotage",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "entity": "binary_sensor.warnung_sd_karte_voll",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "SD-Karte > 80 %",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.sd_karte_belegt",
+       "features": [
+        {
+         "max": 100,
+         "min": 0,
+         "type": "bar-gauge"
+        }
+       ],
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "SD belegt",
+       "type": "tile"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.warnung_rauchmelder_batterie",
+       "name": "Rauchmelder-Batterie < 20 %",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "content": "<sub>**Takten:** ≥ 3 Kurztakte (< {{ states('input_number.wp_kurztakt_grenze') | int(20) }} min) heute, mehr als 3 Starts in der letzten Stunde oder ab 4 Starts Ø Laufzeit < 20 min · **HmIP-Batterie:** einer der 15 Homematic-Sensoren meldet «Batterie schwach» (Antippen zeigt welcher) · **SD-Karte:** {{ states('sensor.home_assistant_host_disk_used') }} von {{ states('sensor.home_assistant_host_disk_total') }} GB belegt.</sub>",
+       "type": "markdown"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Messwerte zur Kontrolle",
+       "icon": "mdi:gauge",
+       "type": "heading"
+      },
+      {
+       "entity": "sensor.homematic_ip_innen_temperatur_luftfeuchtigkeitssensor_temperatur",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Wohnraum",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.homematic_ip_aussen_temperatur_luftfeuchtigkeitssensor_temperatur",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Aussen",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Speicher WW",
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Speicher bei VL",
+       "type": "tile"
+      },
+      {
+       "entity": "binary_sensor.wp_verdichter_lauft",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Verdichter",
+       "type": "tile"
+      },
+      {
+       "entity": "switch.homematic_ip_fbh_pumpe_hk_ii",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "FBH-Pumpe",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "tile"
+      },
+      {
+       "entity": "sensor.heizung_verbrauch_w",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "WP-Leistung",
+       "type": "tile"
+      },
+      {
+       "entity": "switch.haus_verbauch",
+       "grid_options": {
+        "columns": 6
+       },
+       "name": "Heizstab",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "tile"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Bad-LED (Boiler-Schalter OG)",
+       "icon": "mdi:led-on"
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.bad_led_sabotage_anzeige",
+       "name": "Sabotage-Anzeige (beide LEDs rot blinkend)",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.bad_led_ww_ampel",
+       "name": "WW-Ampel (obere LED)",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.bad_led_offen_anzeige",
+       "name": "Offen-Anzeige (untere LED blau)",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.fenster_turen_tore_offen",
+       "name": "Fenster / Türen / Tore offen",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "input_select.ww_ampel_stufe",
+       "name": "Ampel-Stufe",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.ww_mitte_rl_ist_ww_oben_temperatur_3",
+       "name": "Speicher WW",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Obere LED (WW):** 🔴 ab 48 °C heiss, auch Baden · 🟡 45–47 °C gut · 🟣 41–44 °C reicht zum Duschen. Abwärts wechselt die Farbe erst 0.5 °C unter der Grenze (kein Flackern). **Untere LED:** 🔵 solange ein Fenster, eine Türe oder ein Garagentor offen ist (10 HmIP-Kontakte). Beide 06–22 Uhr 10 %, nachts 5 %. **Sabotage** an einem HmIP-Kontakt hat Vorrang: beide LEDs rot blinkend, bis HmIP die Sabotage zurücksetzt.</sub>"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Abfall – Vorabend",
+       "icon": "mdi:trash-can-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "input_button.abfall_quittieren",
+       "name": "Abfall bereitgestellt – quittieren",
+       "icon": "mdi:check-circle-outline",
+       "color": "yellow",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "input_button.press",
+        "target": {
+         "entity_id": "input_button.abfall_quittieren"
+        }
+       },
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.abfall_erinnerung_offen",
+       "name": "Erinnerung offen",
+       "color": "yellow",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "input_text.abfall_morgen",
+       "name": "Morgen",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "calendar.abfall_lupsingen",
+       "name": "Kalender Abfall Lupsingen",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "automation.abfall_vorabend_erinnerung",
+       "name": "Erinnerung aktiv",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Ablauf:** Um 16:00 prüft HA den Kalender für morgen (Hauskehricht, Karton/Altpapier, Grünabfall). Gibt es eine Abfuhr, leuchtet die Küchenlampe gelb und um 18:00 kommt eine Push-Meldung an beide Handys. Ende um 22:00 oder sobald quittiert ist – hier mit dem Knopf oder in der Push-Meldung mit «Erledigt».</sub>"
+      }
+     ]
+    },
+    {
+     "cards": [
+      {
+       "heading": "Verlauf Alarme & Warnungen (7 Tage)",
+       "icon": "mdi:history",
+       "type": "heading"
+      },
+      {
+       "grid_options": {
+        "columns": "full",
+        "rows": 6
+       },
+       "hours_to_show": 168,
+       "target": {
+        "entity_id": [
+         "binary_sensor.alarm_wp_heizt_nicht",
+         "binary_sensor.alarm_wohnraum_zu_kalt",
+         "binary_sensor.alarm_warmwasser_zu_kalt",
+         "binary_sensor.alarm_fuhler_ausgefallen",
+         "binary_sensor.alarm_heizstab_ohne_pv",
+         "binary_sensor.warnung_wp_taktet",
+         "binary_sensor.warnung_hmip_batterie_schwach",
+         "binary_sensor.warnung_sd_karte_voll",
+         "binary_sensor.warnung_hmip_sabotage",
+         "binary_sensor.rauchmelder_heizungsraum_rauch",
+         "binary_sensor.warnung_rauchmelder_batterie",
+         "binary_sensor.homematic_ip_rauchwarnmelder_rauch"
+        ]
+       },
+       "type": "logbook"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Push-Meldungen",
+       "icon": "mdi:cellphone-message",
+       "type": "heading"
+      },
+      {
+       "entity": "automation.alarm_kritisch_aufs_handy",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "Kritische Alarme aufs Handy",
+       "type": "tile"
+      },
+      {
+       "entity": "automation.boiler_tagesbericht",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "Tagesabschluss inkl. WP-Takte & kWh",
+       "type": "tile"
+      },
+      {
+       "entity": "input_datetime.tagesabschluss_push_zeit",
+       "grid_options": {
+        "columns": 12
+       },
+       "name": "Push-Zeit Tagesabschluss",
+       "type": "tile"
+      }
+     ],
+     "type": "grid"
+    }
+   ],
+   "title": "Alarme",
+   "type": "sections"
+  },
+  {
+   "icon": "mdi:message-badge-outline",
+   "max_columns": 3,
+   "path": "meldungen",
+   "sections": [
+    {
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Türen & Tore",
+       "icon": "mdi:garage-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.tore_haustur_push_bei_offnen_schliessen",
+       "name": "🚗🚪 Geöffnet / geschlossen",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Garagentor Auto, Garagentor Werkraum und Haustür. **Meldet:** jedes Öffnen und Schliessen mit Uhrzeit, z. B. «Garagentor Auto wurde um 10:05 Uhr geöffnet».</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.garage_kamerabild_bei_toroffnung_test",
+       "name": "📷 Kamerabild bei Toröffnung (Test)",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Garagentor Auto und Garagentor Werkraum. **Meldet:** 5 s nach dem Öffnen mit dem Bild der Kamera Garage; aufziehen zeigt das Livebild, Antippen öffnet das Dashboard Kamera. Testbetrieb.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.tor_offen_erinnerung",
+       "name": "⏱️ Tor 15 min offen",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** dieselben drei Kontakte. **Meldet:** wenn ein Tor oder die Haustür 15 Minuten ununterbrochen offen ist. (Die 22:00-Info kommt neu aus der Alarm-Freigabe, inkl. Fenster.)</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.bewegung_nachts_garage_haustur",
+       "name": "👣 Bewegung nachts (22–06 Uhr)",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Bewegungsmelder Garage und Haustüre. **Meldet:** Bewegung zwischen 22:00 und 06:00 Uhr. Danach 10 Minuten Ruhe, damit nicht jede Bewegung eine Meldung auslöst.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.ture_offen_bei_kalte",
+       "name": "🥶 Türe 20 min offen bei < 12 °C",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Türkontakte Terrasse/Spielzimmer, Cheminée, Hibiscus, Kräuter, Küche, Kellertreppe, Gäste-WC und die Aussentemperatur. **Meldet:** wenn eine Türe 20 Minuten offen ist und es aussen kälter als 12 °C ist (Wärmeverlust, WP läuft unnötig).</sub>"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Boiler & Energie",
+       "icon": "mdi:water-boiler"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.boiler_benachrichtigung_gestartet",
+       "name": "☀️ Boiler gestartet",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Boiler-Heizstab (Shelly). **Meldet:** wenn er einschaltet und genug PV-Überschuss da ist, mit Saldierung und WW-Oben-Temperatur. Schaltet nichts.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.boiler_gestoppt_meldung",
+       "name": "🛢️ Boiler gestoppt",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Boiler-Heizstab. **Meldet:** wenn er ausschaltet, mit Grund (zu wenig PV, Maximaltemperatur, Netzbezug-Schutz oder manuell), Saldierung und WW-Oben. Schaltet nichts – die Boiler-Steuerung läuft unabhängig davon weiter.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.boiler_monatsbericht",
+       "name": "📅 Boiler-Monatsbericht",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** Monatszähler Boiler. **Meldet:** am letzten Tag des Monats um 23:56 die mit PV-Überschuss geladenen kWh und die Ladezeit.</sub>"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Alarme & Berichte",
+       "icon": "mdi:bell-ring-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.alarm_kritisch_aufs_handy",
+       "name": "🚨 Kritische Alarme",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** WP heizt nicht, Wohnraum < 21.8 °C, Warmwasser < 40 °C, Fühler ausgefallen, Heizstab ohne PV (Details im Register Alarme). **Meldet:** zeitkritische Push bei Auftreten und eine Entwarnung, wenn der Alarm wieder weg ist. Antippen öffnet das Register Alarme.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "automation.boiler_tagesbericht",
+       "name": "📊 Tagesabschluss",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>**Überwacht:** PV, Einspeisung, Netzbezug, Haus & WP, Autarkie, Boiler, Solcast-Prognose, WP-Takte und Laufzeit. **Meldet:** einmal täglich zur eingestellten Zeit die Tageswerte plus aktive Warnungen.</sub>"
+      },
+      {
+       "type": "tile",
+       "entity": "input_datetime.tagesabschluss_push_zeit",
+       "name": "Push-Zeit Tagesabschluss",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "script.push_beide_handys",
+       "name": "📲 Testmeldung an beide Handys",
+       "icon": "mdi:cellphone-message",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.push_beide_handys",
+        "data": {
+         "titel": "📲 Testmeldung",
+         "text": "Push-Test aus dem Dashboard – kommt an beiden Handys an."
+        }
+       },
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>Wer welche Meldung bekommt, steht in der Push-Zuweisung im Register **Verwaltung**. Der Schalter bei jeder Meldung schaltet die Meldung für alle ein/aus. Die Testmeldung hier geht an Saschas zwei iPhones.</sub>"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Verlauf Türen, Tore & Bewegung (48 h)",
+       "icon": "mdi:history",
+       "type": "heading"
+      },
+      {
+       "grid_options": {
+        "columns": "full",
+        "rows": 6
+       },
+       "hours_to_show": 48,
+       "target": {
+        "entity_id": [
+         "binary_sensor.homematic_ip_garagentor_auto_tur",
+         "binary_sensor.homematic_ip_garagentor_werkraum_tur",
+         "binary_sensor.homematic_ip_eingangsture_tur",
+         "binary_sensor.homematic_ip_bewegungsmelder_garage_bewegung",
+         "binary_sensor.homematic_ip_bewegungsmelder_hausture_bewegung",
+         "binary_sensor.homematic_ip_turkontakt_spielzimmer_terrasse_tur",
+         "binary_sensor.homematic_ip_turkontakt_cheminee_tur",
+         "binary_sensor.homematic_ip_turkontakt_hibiscus_tur",
+         "binary_sensor.homematic_ip_turkontakt_krauter_tur",
+         "binary_sensor.homematic_ip_fensterkontakt_kuche_tur",
+         "binary_sensor.homematic_ip_fensterkontakt_kellertreppe_tur",
+         "binary_sensor.homematic_ip_fensterkontakt_gaste_wc_tur"
+        ]
+       },
+       "type": "logbook"
+      }
+     ],
+     "column_span": 3,
+     "type": "grid"
+    }
+   ],
+   "title": "Meldungen",
+   "type": "sections",
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Verwaltung",
+   "path": "verwaltung",
+   "icon": "mdi:cellphone-cog",
+   "type": "sections",
+   "max_columns": 3,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Angemeldete Handys",
+       "icon": "mdi:cellphone-link"
+      },
+      {
+       "type": "tile",
+       "entity": "person.rasppi5",
+       "name": "Sascha",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "person.mael",
+       "name": "Mael",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "device_tracker.iphone_12_sse",
+       "name": "iPhone 12 Sascha",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "device_tracker.iphone17_sse",
+       "name": "iPhone 17 Sascha",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "device_tracker.iphone_8_mael",
+       "name": "iPhone 8+ Mael",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "button",
+       "name": "Test iPhone 12 Sascha",
+       "icon": "mdi:message-badge-outline",
+       "grid_options": {
+        "columns": 4
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "notify.mobile_app_iphone_12_sse",
+        "data": {
+         "title": "📲 Testmeldung",
+         "message": "Push-Test an iPhone 12 Sascha aus dem Dashboard."
+        },
+        "confirmation": {
+         "text": "Testmeldung an iPhone 12 Sascha senden?"
+        }
+       }
+      },
+      {
+       "type": "button",
+       "name": "Test iPhone 17 Sascha",
+       "icon": "mdi:message-badge-outline",
+       "grid_options": {
+        "columns": 4
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "notify.mobile_app_iphone17_sse",
+        "data": {
+         "title": "📲 Testmeldung",
+         "message": "Push-Test an iPhone 17 Sascha aus dem Dashboard."
+        },
+        "confirmation": {
+         "text": "Testmeldung an iPhone 17 Sascha senden?"
+        }
+       }
+      },
+      {
+       "type": "button",
+       "name": "Test iPhone 8+ Mael",
+       "icon": "mdi:message-badge-outline",
+       "grid_options": {
+        "columns": 4
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "notify.mobile_app_iphone_8_mael",
+        "data": {
+         "title": "📲 Testmeldung",
+         "message": "Push-Test an iPhone 8+ Mael aus dem Dashboard."
+        },
+        "confirmation": {
+         "text": "Testmeldung an iPhone 8+ Mael senden?"
+        }
+       }
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>Ein Handy erscheint hier, sobald die Companion App mit einem HA-Benutzer angemeldet und unter Einstellungen → Personen zugeordnet ist. Für ein neues Handy braucht die Matrix eine neue Spalte.</sub>"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "column_span": 2,
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Push-Zuweisung",
+       "icon": "mdi:table-check"
+      },
+      {
+       "type": "markdown",
+       "text_only": true,
+       "content": "<sub>Antippen schaltet die Meldung für dieses Handy ein (farbig) oder aus (grau). **Aktiv:** Alle 14 Meldungen laufen über «Push nach Matrix» und gehen nur an die angehakten Handys. Wirkt sofort, ohne Neustart.</sub>"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "Meldung",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "name": "iPhone 12 Sascha",
+         "icon": "mdi:cellphone",
+         "icon_height": "24px",
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "name": "iPhone 17 Sascha",
+         "icon": "mdi:cellphone",
+         "icon_height": "24px",
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "name": "iPhone 8+ Mael",
+         "icon": "mdi:cellphone",
+         "icon_height": "24px",
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Einbruchalarm Tore & Haustür",
+       "icon": "mdi:shield-home",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "«Ich bin's», Freigabe, 22:00-/23:55-Info",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_freigabe_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_freigabe_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_freigabe_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Einbruch (scharf)",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_einbruch_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_einbruch_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_einbruch_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Wieder scharf",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_wiederscharf_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_wiederscharf_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_wiederscharf_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Türen & Tore",
+       "icon": "mdi:garage-variant",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "Geöffnet / geschlossen",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_auf_zu_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_auf_zu_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_auf_zu_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Tor 15 min offen",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tor_offen_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tor_offen_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tor_offen_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Bewegung nachts",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_bewegung_nachts_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_bewegung_nachts_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_bewegung_nachts_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Türe offen bei Kälte",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tuere_kaelte_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tuere_kaelte_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tuere_kaelte_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Tor geöffnet mit Kamerabild (Test)",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_bild_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_bild_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tore_bild_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Heizung",
+       "icon": "mdi:heat-pump",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "Kritische Alarme WP / WW / Fühler",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_kritisch_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_kritisch_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_alarm_kritisch_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Boiler & Energie",
+       "icon": "mdi:water-boiler",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "Boiler gestartet",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_start_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_start_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_start_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Boiler gestoppt",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_stopp_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_stopp_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_stopp_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Tagesabschluss",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tagesabschluss_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tagesabschluss_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_tagesabschluss_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "name": "Boiler-Monatsbericht",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_monat_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_monat_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_boiler_monat_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Haushalt",
+       "icon": "mdi:trash-can-outline",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "grid",
+       "columns": 4,
+       "square": false,
+       "cards": [
+        {
+         "type": "button",
+         "name": "Abfall – Vorabend",
+         "show_icon": false,
+         "show_name": true,
+         "tap_action": {
+          "action": "none"
+         },
+         "hold_action": {
+          "action": "none"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_abfall_iphone12",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_abfall_iphone17",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "button",
+         "entity": "input_boolean.push_abfall_mael",
+         "show_name": false,
+         "show_icon": true,
+         "show_state": false,
+         "state_color": true,
+         "icon_height": "28px",
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+     "name": "RAUCH Galerie",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.homematic_ip_rauchwarnmelder_rauch",
+       "state": "on"
+      }
+     ]
+    },
+    {
+     "type": "entity",
+     "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+     "name": "RAUCH Heizung",
+     "icon": "mdi:fire-alert",
+     "color": "red",
+     "show_name": true,
+     "show_state": true,
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/alarme-a/alarme"
+     },
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "binary_sensor.rauchmelder_heizungsraum_rauch",
+       "state": "on"
+      }
+     ]
+    }
+   ]
   }
+ ]
 }
