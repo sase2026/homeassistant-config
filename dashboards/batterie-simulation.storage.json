@@ -288,6 +288,71 @@
       }
      ],
      "type": "grid"
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Variante: + 6 kWp Winter-PV",
+       "icon": "mdi:solar-panel-large"
+      },
+      {
+       "type": "markdown",
+       "content": "**Nur zum Vergleich, nicht Teil der Hauptsimulation.** Gleiche virtuelle Venus E Max (9 kWh, 3,6 kW, 85 %) mit bestehender Dachanlage **plus virtueller 6 kWp Winter-PV ohne Einspeisung** (Dach-PV-Leistung × 1,95). Rechnet jede Minute, nur Nov–März. Hauptsimulation oben: seit 5.12.2026 als Venus E Max (3,6 kW, 85 %), nur Dachanlage.\n\n{% set h0 = 697.79 %}{% set h = states('input_number.batterie_sim_netzbezug_zaehler') | float(0) - h0 %}{% set w = states('input_number.batterie_sim_wpv_netzbezug_zaehler') | float(0) %}{% set e = states('input_number.batterie_sim_wpv_ertrag_zaehler') | float(0) %}{% set a = states('input_number.batterie_sim_wpv_abgeregelt_zaehler') | float(0) %}\n| seit 5.12.2026 | kWh |\n|:--|--:|\n| Netzbezug nur Dach + Batterie | {{ h | round(1) }} |\n| Netzbezug mit 6 kWp Winter-PV | {{ w | round(1) }} |\n| **Differenz** | **{{ (h - w) | round(1) }}** (≈ CHF {{ ((h - w) * 0.30) | round(0) }}) |\n| Ertrag virtuelle Winter-PV | {{ e | round(1) }} |\n| davon abgeregelt | {{ a | round(1) }} ({{ (a / e * 100) | round(0) if e > 0 else 0 }} %) |"
+      },
+      {
+       "type": "tile",
+       "entity": "input_number.batterie_sim_wpv_ladestand",
+       "name": "Ladestand mit 6 kWp"
+      },
+      {
+       "type": "tile",
+       "entity": "input_number.batterie_sim_wpv_ertrag_zaehler",
+       "name": "Ertrag Winter-PV"
+      },
+      {
+       "type": "custom:plotly-graph",
+       "title": "Ladestand: nur Dach vs. mit 6 kWp Winter-PV",
+       "hours_to_show": 168,
+       "refresh_interval": 60,
+       "entities": [
+        {
+         "entity": "sensor.batterie_sim_ladestand",
+         "name": "nur Dach",
+         "line": {
+          "color": "#4c9a2a",
+          "shape": "hv"
+         }
+        },
+        {
+         "entity": "input_number.batterie_sim_wpv_ladestand",
+         "name": "mit 6 kWp",
+         "line": {
+          "color": "#f2a93b",
+          "shape": "hv"
+         },
+         "filters": [
+          {
+           "map_y": "y / 9 * 100"
+          }
+         ]
+        }
+       ],
+       "layout": {
+        "legend": {
+         "orientation": "h"
+        },
+        "yaxis": {
+         "range": [
+          0,
+          100
+         ],
+         "title": "%"
+        }
+       }
+      }
+     ]
     }
    ],
    "title": "Batterie-Simulation",

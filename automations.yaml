@@ -322,10 +322,12 @@
     action: input_number.set_value
   mode: single
 - id: '1794905257688'
-  alias: Batterie Simulation 10 kWh
-  description: 'Virtuelle 10-kWh-Batterie (9 kWh nutzbar, 90 % Wirkungsgrad, max.
-    2,5 kW). Rechnet jede Zählerbewegung von Netzbezug und Rückspeisung um: Überschuss
-    lädt die Batterie, Bezug entlädt sie. Ergebnis in input_number.batterie_sim_*.'
+  alias: Batterie Simulation Venus E Max 10 kWh
+  description: 'Virtuelle Marstek Venus E Max (10.05 kWh brutto, 9 kWh nutzbar bei
+    90 % DoD, 85 % Rundlauf-Wirkungsgrad, max. 3,6 kW, einphasig). Rechnet jede Zählerbewegung
+    von Netzbezug und Rückspeisung der bestehenden Anlage um: Überschuss lädt die
+    Batterie, Bezug entlädt sie. Ergebnis in input_number.batterie_sim_*. Bis 5.12.2026:
+    Venus E 3.0 (2,5 kW, 90 %).'
   triggers:
   - entity_id: sensor.energie_saldierung
     id: bezug
@@ -339,13 +341,13 @@
   - '{{ 0 < delta | float(0) < 5 }}'
   actions:
   - variables:
-      eta: 0.9
+      eta: 0.85
       kap: 9
       leistung: '{{ states(''sensor.leistung_saldierung'') | float(0) | abs }}'
       soc: '{{ states(''input_number.batterie_sim_ladestand'') | float(0) }}'
-  - note: Leistungsbegrenzung 2,5 kW
+  - note: Leistungsbegrenzung 3,6 kW
     variables:
-      menge: '{{ (delta * ([1, 2500 / leistung] | min)) if leistung > 0 else delta
+      menge: '{{ (delta * ([1, 3600 / leistung] | min)) if leistung > 0 else delta
         }}'
   - choose:
     - conditions:
@@ -2098,3 +2100,158 @@
       titel: "\U0001F4F7 {{ name }} geöffnet"
   max: 4
   mode: parallel
+- id: '1796363074480'
+  alias: FBH Messung – Estrich-Startwert
+  description: Nur Messung, schaltet nichts. Beim Start der FBH-Pumpe nach mindestens
+    30 min Pause wird der Rücklauf HK-II 2–6 min nach dem Start minütlich gelesen;
+    das Minimum entspricht etwa der Estrichtemperatur (stehendes Wasser aus den Schlaufen,
+    bevor das warme VL-Wasser nach ~7 min ankommt). Ergebnis in input_number.fbh_estrich_startwert,
+    Pausendauer in input_number.fbh_estrich_start_pause. Test seit 04.12.2026 (Freigabe
+    Sascha).
+  triggers:
+  - entity_id: switch.homematic_ip_fbh_pumpe_hk_ii
+    from: 'off'
+    note: Nur echter Start aus AUS; HmIP-Blips (unavailable) lösen nicht aus.
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: template
+    note: Wasser in den Schlaufen braucht Zeit, um Estrichtemperatur anzunehmen.
+    value_template: '{{ pause_h | float(0) >= 0.5 }}'
+  actions:
+  - delay:
+      minutes: 2
+  - variables:
+      r1: '{{ states(''sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'') | float(99)
+        }}'
+  - delay:
+      minutes: 1
+  - variables:
+      r2: '{{ states(''sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'') | float(99)
+        }}'
+  - delay:
+      minutes: 1
+  - variables:
+      r3: '{{ states(''sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'') | float(99)
+        }}'
+  - delay:
+      minutes: 1
+  - variables:
+      r4: '{{ states(''sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'') | float(99)
+        }}'
+  - delay:
+      minutes: 1
+  - variables:
+      r5: '{{ states(''sensor.16_waku_rl_hk_ii_vl_hk_ii_temperatur_2'') | float(99)
+        }}'
+      rmin: '{{ [r1, r2, r3, r4, r5] | min }}'
+  - condition: state
+    entity_id: switch.homematic_ip_fbh_pumpe_hk_ii
+    note: Pumpe muss die ganzen 6 min gelaufen sein.
+    state: 'on'
+  - condition: template
+    value_template: '{{ 10 <= rmin | float(99) <= 45 }}'
+  - action: input_number.set_value
+    data:
+      value: '{{ [pause_h | float(0), 72] | min }}'
+    target:
+      entity_id: input_number.fbh_estrich_start_pause
+  - action: input_number.set_value
+    data:
+      value: '{{ rmin }}'
+    target:
+      entity_id: input_number.fbh_estrich_startwert
+  mode: restart
+  variables:
+    pause_h: '{{ ((trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+      / 3600) | round(1) }}'
+- id: '1796461278034'
+  alias: Batterie Simulation WPV 6 kWp (Variante)
+  description: 'Separate Variante, nur zum Vergleich: virtuelle Venus E Max (9 kWh
+    nutzbar, 85 %, 3,6 kW) mit bestehender Dachanlage PLUS virtueller Winter-PV 6
+    kWp ohne Einspeisung (Dach-PV-Leistung x 6/4 x 1,3). Rechnet jede Minute aus sensor.leistung_saldierung
+    (+ Bezug / - Rückspeisung) und sensor.energy_manager_pv_aktuell_w. Läuft nur November
+    bis März. Die Hauptsimulation (automation.batterie_simulation_10_kwh) bleibt unverändert
+    ohne Winter-PV.'
+  triggers:
+  - minutes: /1
+    trigger: time_pattern
+  conditions:
+  - '{{ now().month in [11, 12, 1, 2, 3] }}'
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id:
+      - sensor.leistung_saldierung
+      - sensor.energy_manager_pv_aktuell_w
+      state:
+      - unavailable
+      - unknown
+  actions:
+  - variables:
+      eta: 0.85
+      faktor: 1.95
+      kap: 9
+      netz: '{{ (states(''sensor.leistung_saldierung'') | float(0) / 60000) | round(6)
+        }}'
+      pmax_kwh: 0.06
+      soc: '{{ states(''input_number.batterie_sim_wpv_ladestand'') | float(0) }}'
+  - variables:
+      wpv: '{{ (states(''sensor.energy_manager_pv_aktuell_w'') | float(0) * faktor
+        / 60000) | round(6) }}'
+  - variables:
+      rest: '{{ (netz - wpv) | round(6) }}'
+  - action: input_number.set_value
+    alias: Ertrag virtuelle Winter-PV zählen
+    data:
+      value: '{{ (states(''input_number.batterie_sim_wpv_ertrag_zaehler'') | float(0)
+        + wpv) | round(4) }}'
+    target:
+      entity_id: input_number.batterie_sim_wpv_ertrag_zaehler
+  - choose:
+    - alias: 'Überschuss: laden, Rest abregeln bzw. Dach speist ein'
+      conditions:
+      - '{{ rest < 0 }}'
+      sequence:
+      - variables:
+          laden: '{{ [-rest, pmax_kwh, (kap - soc) / eta] | min }}'
+      - variables:
+          uebrig: '{{ -rest - laden }}'
+      - variables:
+          abgeregelt: '{{ [uebrig, wpv] | min }}'
+      - action: input_number.set_value
+        data:
+          value: '{{ [soc + laden * eta, kap] | min | round(4) }}'
+        target:
+          entity_id: input_number.batterie_sim_wpv_ladestand
+      - action: input_number.set_value
+        data:
+          value: '{{ (states(''input_number.batterie_sim_wpv_abgeregelt_zaehler'')
+            | float(0) + abgeregelt) | round(4) }}'
+        target:
+          entity_id: input_number.batterie_sim_wpv_abgeregelt_zaehler
+      - action: input_number.set_value
+        data:
+          value: '{{ (states(''input_number.batterie_sim_wpv_einspeisung_zaehler'')
+            | float(0) + uebrig - abgeregelt) | round(4) }}'
+        target:
+          entity_id: input_number.batterie_sim_wpv_einspeisung_zaehler
+    - alias: 'Bedarf: entladen, Rest aus dem Netz'
+      conditions:
+      - '{{ rest > 0 }}'
+      sequence:
+      - variables:
+          entladen: '{{ [rest, pmax_kwh, soc] | min }}'
+      - action: input_number.set_value
+        data:
+          value: '{{ [soc - entladen, 0] | max | round(4) }}'
+        target:
+          entity_id: input_number.batterie_sim_wpv_ladestand
+      - action: input_number.set_value
+        data:
+          value: '{{ (states(''input_number.batterie_sim_wpv_netzbezug_zaehler'')
+            | float(0) + rest - entladen) | round(4) }}'
+        target:
+          entity_id: input_number.batterie_sim_wpv_netzbezug_zaehler
+  max_exceeded: silent
+  mode: single
