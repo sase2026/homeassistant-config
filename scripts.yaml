@@ -152,3 +152,63 @@ kamera_garage_schnappschuss:
         image: /media/local/kamera/garage/{{ datei }}
   - response_variable: ergebnis
     stop: Bild gespeichert
+rauchalarm_durchsage_kuche:
+  alias: Rauchalarm – Durchsage Küche
+  description: Spielt auf dem Sonos Küche (Play:1, S1) mit 30 % Lautstärke «Achtung,
+    Achtung! Rauchentwicklung im Haus.» und wiederholt sie, solange input_boolean.rauchalarm_durchsage_aktiv
+    EIN ist (aus durch Push-Taste «Gehört – Durchsage stoppen» oder input_button.rauchalarm_quittieren).
+    Vorher Sonos-Zustand gesichert, danach wiederhergestellt. TTS Home Assistant Cloud,
+    de-CH.
+  icon: mdi:bullhorn
+  max_exceeded: silent
+  mode: single
+  sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.rauchalarm_durchsage_aktiv
+    note: 'Auch für Test von Hand: Start setzt aktiv, Stopp nur durch Quittieren'
+  - action: sonos.snapshot
+    continue_on_error: true
+    data:
+      entity_id: media_player.kuche
+      with_group: true
+    note: Aktuelle Wiedergabe/Lautstärke sichern
+  - action: media_player.volume_set
+    continue_on_error: true
+    data:
+      volume_level: 0.3
+    target:
+      entity_id: media_player.kuche
+  - note: Endlos bis quittiert
+    repeat:
+      sequence:
+      - action: media_player.play_media
+        continue_on_error: true
+        data:
+          media_content_id: media-source://tts/tts.home_assistant_cloud?message=Achtung,
+            Achtung! Rauchentwicklung im Haus.&language=de-CH
+          media_content_type: music
+        target:
+          entity_id: media_player.kuche
+      - continue_on_timeout: true
+        note: Pause zwischen den Durchsagen; bricht sofort ab, wenn quittiert
+        timeout:
+          seconds: 8
+        wait_for_trigger:
+        - entity_id: input_boolean.rauchalarm_durchsage_aktiv
+          to: 'off'
+          trigger: state
+      while:
+      - condition: state
+        entity_id: input_boolean.rauchalarm_durchsage_aktiv
+        state: 'on'
+  - action: media_player.media_stop
+    continue_on_error: true
+    target:
+      entity_id: media_player.kuche
+  - action: sonos.restore
+    continue_on_error: true
+    data:
+      entity_id: media_player.kuche
+      with_group: true
+    note: Vorherigen Zustand wiederherstellen

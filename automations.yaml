@@ -772,7 +772,8 @@
   description: 'Sendet eine Push-Meldung (zeitkritisch), sobald ein kritischer Alarm
     aktiv wird, und eine Entwarnung, wenn er wieder weg ist. Alarme: binary_sensor.alarm_*
     (Dashboard «Alarme & Warnungen»). Rauchmelder Heizungsraum (Shelly Plus Smoke)
-    und Galerie (HmIP-SWSD): kritische Meldung mit Ton (auch bei «Nicht stören»).'
+    und Galerie (HmIP-SWSD): kritische Meldung mit Ton (auch bei «Nicht stören»).
+    Rauch-Push mit Taste «Gehört – Durchsage stoppen» (RAUCH_QUITTIEREN) für die Küchen-Durchsage.'
   triggers:
   - entity_id:
     - binary_sensor.alarm_wp_heizt_nicht
@@ -837,7 +838,8 @@
         data:
           titel: "\U0001F525 RAUCH {{ 'Heizungsraum (UG)' if trigger.entity_id ==
             'binary_sensor.rauchmelder_heizungsraum_rauch' else 'Galerie (OG)' }}"
-          text: '{{ details }}'
+          text: '{{ details }} Durchsage in der Küche läuft, bis jemand «Gehört –
+            Durchsage stoppen» tippt.'
           daten:
             push:
               sound:
@@ -846,6 +848,10 @@
                 volume: 1
             tag: '{{ trigger.entity_id }}'
             url: /alarme-a/alarme
+            actions:
+            - action: RAUCH_QUITTIEREN
+              title: Gehört – Durchsage stoppen
+              destructive: true
           meldung: alarm_kritisch
     - conditions:
       - condition: trigger
@@ -1632,24 +1638,25 @@
   mode: queued
 - id: '1795294281119'
   alias: WW-Ampel – Stufe bestimmen
-  description: 'Setzt die WW-Ampel-Stufe aus «Speicher WW °C»: Rot ab 48 °C, Gelb
-    45–47 °C, Violett darunter. Aufwärts wechselt die Stufe beim Erreichen der Grenze,
-    abwärts erst 0.5 °C darunter (kein Flackern). Beim Start und beim Einschalten
-    der Ampel wird ohne Spielraum neu eingestuft.'
+  description: 'Setzt die WW-Ampel-Stufe aus «Speicher WW °C» (Shelly, oben): Rot
+    ab 50 °C, Gelb 47–49.9 °C, Violett darunter (angepasst an WW-Soll 53 °C / 7 K
+    seit 28.11.; vorher Rot ab 48, Gelb 45–47). Aufwärts wechselt die Stufe beim Erreichen
+    der Grenze, abwärts erst 0.5 °C darunter (kein Flackern). Beim Start und beim
+    Einschalten der Ampel wird ohne Spielraum neu eingestuft.'
   triggers:
-  - above: 47.95
+  - above: 49.95
     entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
     id: Rot
     trigger: numeric_state
-  - below: 47.45
+  - below: 49.45
     entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
     id: Gelb
     trigger: numeric_state
-  - above: 44.95
+  - above: 46.95
     entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
     id: Gelb
     trigger: numeric_state
-  - below: 44.45
+  - below: 46.45
     entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
     id: Violett
     trigger: numeric_state
@@ -1669,7 +1676,7 @@
       sequence:
       - choose:
         - conditions:
-          - above: 47.95
+          - above: 49.95
             condition: numeric_state
             entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
           sequence:
@@ -1679,7 +1686,7 @@
             target:
               entity_id: input_select.ww_ampel_stufe
         - conditions:
-          - above: 44.95
+          - above: 46.95
             condition: numeric_state
             entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
           sequence:
@@ -1705,7 +1712,7 @@
   alias: Bad-LED – WW-Ampel, Offen & Sabotage
   description: 'Steuert die beiden LEDs am HmIP-BSL «WW Boiler Schalter». Sabotage
     (wenn Schalter EIN): beide LEDs rot 100 % blinkend. Sonst obere LED = WW-Ampel
-    (Rot ab 48, Gelb 45–47, Violett darunter), untere LED = blau, solange ein Fenster,
+    (Rot ab 50, Gelb 47–49.9, Violett darunter), untere LED = blau, solange ein Fenster,
     eine Türe oder ein Garagentor offen ist. Beide 06–22 Uhr 10 %, nachts 5 %.'
   triggers:
   - entity_id:
@@ -2255,3 +2262,48 @@
           entity_id: input_number.batterie_sim_wpv_netzbezug_zaehler
   max_exceeded: silent
   mode: single
+- id: '1796763142514'
+  alias: Rauchalarm – Durchsage Küche starten/stoppen
+  description: 'Rauch an einem der beiden Melder → input_boolean.rauchalarm_durchsage_aktiv
+    EIN und script.rauchalarm_durchsage_kuche (Durchsage in Endlosschleife, 30 %).
+    Stopp nur durch Quittieren: Push-Taste «Gehört – Durchsage stoppen» (RAUCH_QUITTIEREN)
+    oder input_button.rauchalarm_quittieren. Freigabe Sascha 08.12.2026 (schaltet
+    Lautsprecher).'
+  triggers:
+  - entity_id:
+    - binary_sensor.homematic_ip_rauchwarnmelder_rauch
+    - binary_sensor.rauchmelder_heizungsraum_rauch
+    from: 'off'
+    id: start
+    to: 'on'
+    trigger: state
+  - event_data:
+      action: RAUCH_QUITTIEREN
+    event_type: mobile_app_notification_action
+    id: stop
+    trigger: event
+  - id: stop
+    target:
+      entity_id: input_button.rauchalarm_quittieren
+    trigger: button.pressed
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: start
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.rauchalarm_durchsage_aktiv
+      - action: script.turn_on
+        target:
+          entity_id: script.rauchalarm_durchsage_kuche
+    - conditions:
+      - condition: trigger
+        id: stop
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.rauchalarm_durchsage_aktiv
+  mode: queued

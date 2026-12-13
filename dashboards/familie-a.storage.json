@@ -32,6 +32,29 @@
        }
       },
       {
+       "type": "tile",
+       "entity": "input_button.rauchalarm_quittieren",
+       "name": "🔕 Rauchalarm gehört – Durchsage stoppen",
+       "color": "red",
+       "grid_options": {
+        "columns": 12
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "input_button.press",
+        "target": {
+         "entity_id": "input_button.rauchalarm_quittieren"
+        }
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "input_boolean.rauchalarm_durchsage_aktiv",
+         "state": "on"
+        }
+       ]
+      },
+      {
        "content": "Hier kommen bald Garagentore, «Ich bin's», Abfall und Infos.",
        "text_only": true,
        "type": "markdown"

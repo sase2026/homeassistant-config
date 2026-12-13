@@ -104,6 +104,40 @@
        }
       },
       {
+       "type": "tile",
+       "entity": "input_button.rauchalarm_quittieren",
+       "name": "🔕 Rauchalarm quittieren (Durchsage stoppen)",
+       "color": "red",
+       "grid_options": {
+        "columns": 6
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "input_button.press",
+        "target": {
+         "entity_id": "input_button.rauchalarm_quittieren"
+        }
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "script.rauchalarm_durchsage_kuche",
+       "name": "📢 Durchsage Küche testen",
+       "grid_options": {
+        "columns": 6
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.rauchalarm_durchsage_kuche"
+        },
+        "confirmation": {
+         "text": "Rauch-Durchsage in der Küche starten? Stopp mit «Rauchalarm quittieren»."
+        }
+       }
+      },
+      {
        "entity": "binary_sensor.alarm_wp_heizt_nicht",
        "grid_options": {
         "columns": 12
@@ -406,7 +440,7 @@
       {
        "type": "markdown",
        "text_only": true,
-       "content": "<sub>**Obere LED (WW):** 🔴 ab 48 °C heiss, auch Baden · 🟡 45–47 °C gut · 🟣 41–44 °C reicht zum Duschen. Abwärts wechselt die Farbe erst 0.5 °C unter der Grenze (kein Flackern). **Untere LED:** 🔵 solange ein Fenster, eine Türe oder ein Garagentor offen ist (10 HmIP-Kontakte). Beide 06–22 Uhr 10 %, nachts 5 %. **Sabotage** an einem HmIP-Kontakt hat Vorrang: beide LEDs rot blinkend, bis HmIP die Sabotage zurücksetzt.</sub>"
+       "content": "<sub>**Obere LED (WW):** 🔴 ab 50 °C frisch geladen, heiss, auch Baden · 🟡 47–49.9 °C gut · 🟣 unter 47 °C reicht zum Duschen, WP lädt bald nach (WW-Soll 53 °C / 7 K, Ladung meist bei ~44–46 °C, Ende ~54–55 °C). Abwärts wechselt die Farbe erst 0.5 °C unter der Grenze (kein Flackern). **Untere LED:** 🔵 solange ein Fenster, eine Türe oder ein Garagentor offen ist (10 HmIP-Kontakte). Beide 06–22 Uhr 10 %, nachts 5 %. **Sabotage** an einem HmIP-Kontakt hat Vorrang: beide LEDs rot blinkend, bis HmIP die Sabotage zurücksetzt.</sub>"
       }
      ]
     },
