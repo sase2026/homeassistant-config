@@ -541,7 +541,7 @@
     data:
       entity_id: switch.homematic_ip_fbh_pumpe_hk_ii
       message: Hand-Eingriff erkannt ({{ trigger.to_state.state }}), Automatik pausiert
-        3 h
+        1 h
       name: FBH Smart
   mode: single
 - id: '1794924738474'
@@ -2307,3 +2307,43 @@
         target:
           entity_id: input_boolean.rauchalarm_durchsage_aktiv
   mode: queued
+- id: '1797782234674'
+  alias: Boiler Badeladung bis 58 °C (temporär)
+  description: 'Temporär 20.12.2026 (Auftrag Sascha): Heizstab von Hand für Bad gestartet.
+    Schaltet bei WW oben (Shelly) ≥ 58 °C aus, spätestens nach 3 h Laufzeit oder wenn
+    der Heizstab anders ausgeht. Danach PV Boiler ausschalten + Netzbezug Schutz wieder
+    EIN und diese Automation AUS. Seit 17:37 zusätzlich: Ausschalten um 18:00 (Wunsch
+    Sascha).'
+  triggers:
+  - above: 57.95
+    entity_id: sensor.ww_mitte_rl_ist_ww_oben_temperatur_3
+    id: temp
+    trigger: numeric_state
+  - entity_id: switch.haus_verbauch
+    for:
+      hours: 3
+    id: zeit
+    to: 'on'
+    trigger: state
+  - entity_id: switch.haus_verbauch
+    from: 'on'
+    id: aus
+    to: 'off'
+    trigger: state
+  - trigger: time
+    at: '18:00:00'
+    id: uhrzeit
+  conditions: []
+  actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.haus_verbauch
+  - action: automation.turn_on
+    target:
+      entity_id:
+      - automation.pv_boiler_ausschalten
+      - automation.boiler_netzbezug_schutz
+  - action: automation.turn_off
+    target:
+      entity_id: automation.boiler_badeladung_bis_56_degc_temporar
+  mode: single
