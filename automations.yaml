@@ -70,7 +70,8 @@
 - id: boiler_ladezeit_heute_zaehlen
   alias: Boiler Statistik zaehlen
   description: Zaehlt pro laufender Minute Ladezeit, kWh und Durchschnittswerte ab
-    Statistikstart.
+    Statistikstart. Seit 27.12.2026 nur, wenn das Relais ein ist und L1 ueber 1500
+    W zieht (Thermostat); Rundung auf 5 Stellen, damit nicht zu viel gezaehlt wird.
   triggers:
   - trigger: time_pattern
     minutes: /1
@@ -78,6 +79,9 @@
   - condition: state
     entity_id: switch.haus_verbauch
     state: 'on'
+  - condition: numeric_state
+    entity_id: sensor.haus_verbauch_phase_a_leistung
+    above: 1500
   actions:
   - variables:
       tage: '{{ [1, (((as_timestamp(now()) - as_timestamp(states(''input_datetime.boiler_statistik_start'')))
@@ -102,27 +106,27 @@
       entity_id: input_number.boiler_ladezeit_heute
     action: input_number.set_value
   - data:
-      value: '{{ kwh_heute_neu | round(3) }}'
+      value: '{{ kwh_heute_neu | round(5) }}'
     target:
       entity_id: input_number.boiler_kapazitaet_heute
     action: input_number.set_value
   - data:
-      value: '{{ total_stunden_neu | round(2) }}'
+      value: '{{ total_stunden_neu | round(5) }}'
     target:
       entity_id: input_number.boiler_ladezeit_total
     action: input_number.set_value
   - data:
-      value: '{{ total_kwh_neu | round(3) }}'
+      value: '{{ total_kwh_neu | round(5) }}'
     target:
       entity_id: input_number.boiler_kapazitaet_total
     action: input_number.set_value
   - data:
-      value: '{{ monat_stunden_neu | round(2) }}'
+      value: '{{ monat_stunden_neu | round(5) }}'
     target:
       entity_id: input_number.boiler_ladezeit_monat
     action: input_number.set_value
   - data:
-      value: '{{ monat_kwh_neu | round(3) }}'
+      value: '{{ monat_kwh_neu | round(5) }}'
     target:
       entity_id: input_number.boiler_kapazitaet_monat
     action: input_number.set_value
